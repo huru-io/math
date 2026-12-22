@@ -6,18 +6,19 @@
       "title": "N-Queens",
       "status": "checked",
       "approved": true,
-      "release": "v0.1.1",
+      "release": "v0.2.0",
       "lean": "v4.35.0",
-      "statement": "Queens.Headline.bounds",
-      "module": "Queens/Bounds/Headline.lean",
-      "commit": "4cab31ee081f9b8faff99858b7a464db5a062ad0",
-      "run": "50895448405",
+      "statement": "Queens.Joint206.board",
+      "module": "Queens/Bounds/Joint206/Board.lean",
+      "commit": "ea829e78d69f13836b2747f6d6a96483740b6ff1",
+      "run": "51109859569",
       "readings": {
         "docs": "Docs",
         "papers": "Papers",
         "english-briefings": "English briefings"
       },
-      "summary": "For sufficiently large n, every legal placement of at most 0.10168n queens extends to a solution. For n ≥ 61,030,304, some legal placement of fewer than 0.211966n queens has no completion."
+      "summary": "On every sufficiently large n × n board, you can complete any legal start with at most 11.23095% of n queens without moving the original queens. The PDF covers the earlier guarantee of 10.168% of n.",
+      "asset": "bounds.pdf"
     }
   ]
 }

@@ -24,6 +24,8 @@ def validate(doc):
             raise ValueError(f"invalid component {i}")
         if entry.get("status") == "checked":
             fields.update(["commit", "release", "lean", "statement", "module", "run"])
+            if "asset" in entry:
+                fields.add("asset")
         elif entry.get("status") == "coming-soon" and entry.get("approved") is False:
             fields.remove("summary")
             fields.add("question")
@@ -55,6 +57,8 @@ def validate(doc):
                 "module": r"(?:[A-Za-z_][A-Za-z_0-9]*/)*[A-Za-z_][A-Za-z_0-9]*\.lean",
                 "run": r"[1-9][0-9]*",
             }
+            if "asset" in entry:
+                patterns["asset"] = r"[a-zA-Z0-9][a-zA-Z0-9_-]*\.pdf"
             for key, pattern in patterns.items():
                 if not re.fullmatch(pattern, entry[key]):
                     raise ValueError(f"invalid {key} at {i}")

@@ -30,7 +30,12 @@ src:url(data:font/woff2;base64,{data}) format('woff2')}}""")
 
 def public(url):
     with urlopen(url, timeout=10) as response:
-        if response.status != 200 or response.url != url:
+        destination_ok = response.url == url
+        if "/releases/download/" in url and url.endswith(".pdf"):
+            destination_ok |= response.url.startswith("https://release-assets.githubusercontent.com/")
+            if response.read(5) != b"%PDF-":
+                raise ValueError("expected a release PDF")
+        if response.getcode() != 200 or not destination_ok:
             raise ValueError("destination unavailable anonymously")
 
 
@@ -64,6 +69,8 @@ def render(doc, private=False, verify=public):
             links = [(f'{source}/{row["module"]}', row["statement"]),
                      (f'{repo}/actions/runs/{row["run"]}', 'Build'),
                      (f'{source}/CITATION.cff', 'Citation')]
+            if "asset" in row:
+                links.append((f'{repo}/releases/download/{row["release"]}/{row["asset"]}', 'Paper (PDF)'))
             if "readings" in row:
                 readme = f"{source}/README.md"
                 if not private:
