@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Foundry · Huru</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,$favicon">
+<style>
+$fonts
+:root{color-scheme:light dark;--white:#fff;--black:#0a0a0a;--dark:#121212;--gray-100:#ebebeb;--gray-200:#a8a8a8;--gray-300:#757575;--gray-400:#4d4d4d;
+--radius-sm:12px;--radius-md:16px;--radius-lg:20px;--radius-xl:40px;--radius-full:50px;
+--paper:var(--white);--ink:var(--black);--muted:var(--gray-400);--panel:var(--gray-100);--wash:#0000000d;--rule:#0002;--signal:#006b56}
+@media(prefers-color-scheme:dark){:root{--paper:var(--dark);--ink:var(--white);--muted:var(--gray-200);--panel:#242424;--rule:#fff3;--wash:#ffffff0b;--signal:#77e2c3}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:1rem/1.5 Inter,sans-serif;letter-spacing:-.025em;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
+header,main,.foot{width:min(92%,80rem);margin:auto}
+header,.foot,.heading,.links,.brand{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{padding:1.25rem 0;font-weight:500;font-size:.9rem}
+a{color:inherit;text-underline-offset:.24em;display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+a:focus-visible{outline:3px solid var(--signal);outline-offset:4px}
+header a,h3 a,.brand{text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{gap:.8rem;font-weight:550;letter-spacing:-.04em}
+.brand svg{height:1.28rem}
+.brand span{display:flex;align-items:center;gap:.35rem;fill:currentColor;border-left:1px solid var(--rule);padding-left:.8rem}
+.jump{padding:0 1.25rem;background:var(--ink);color:var(--paper);border-radius:var(--radius-full)}
+.hero{display:grid;grid-template-columns:1.6fr 1fr;gap:2rem;align-items:center;background:var(--panel);padding:clamp(2rem,5vw,5rem);border-radius:var(--radius-xl)}
+h1,h2,h3{font:550 2.75rem/1 'Inter Tight',sans-serif;letter-spacing:-.05em}
+h1{font-size:clamp(3rem,7.25vw,6.6rem);letter-spacing:-.065em;margin:1.2rem 0}
+.hero p{font-size:clamp(1rem,1.6vw,1.4rem);max-width:51ch;color:var(--muted);text-wrap:pretty}
+small,.number,code,figcaption{font-size:.875rem;color:var(--muted)}
+.hero small{font-weight:550;display:flex;align-items:center;gap:.6rem}
+.hero small:before{content:"";width:.55rem;height:.55rem;background:var(--signal);border-radius:50%}
+figure{text-align:center}
+figure svg{width:min(100%,17rem);display:block;margin:0 auto 1rem}
+figcaption{text-wrap:pretty}
+section{padding:clamp(2rem,5vw,5rem) 1rem}
+.heading{padding-bottom:1.5rem;border-bottom:1px solid var(--rule)}
+li{display:grid;grid-template-columns:3rem 1fr auto;gap:1rem;align-items:baseline;padding:1.75rem 0}
+li div{min-width:0}
+li p{color:var(--muted);margin-top:.45rem;max-width:64ch}
+li small{padding:.35rem 1rem;background:var(--panel);border-radius:var(--radius-full);justify-self:start}
+h3{font-size:2rem}
+.links{justify-content:flex-start;margin-top:1rem}
+.empty{padding:2rem 0;color:var(--muted)}
+footer{--signal:#77e2c3;background:var(--black);color:var(--white);padding:3rem 0}
+.foot{font-size:.94rem}
+.foot svg{height:1.75rem}
+.foot span{color:var(--gray-200)}
+@media(max-width:46rem){
+header{font-size:.8rem;gap:.3rem;padding:.75rem 0}
+.brand{gap:.5rem}.brand span{padding-left:.5rem}.brand svg{height:1rem}.jump{padding:0 .85rem}
+.hero{grid-template-columns:1fr;gap:1.6rem;border-radius:var(--radius-lg);padding:1.6rem 1.25rem}
+h1{font-size:12.4vw;margin:.7rem 0}
+figure svg{width:min(100%,11rem);margin-bottom:.7rem}
+figcaption{font-size:.8rem}
+section{padding:2rem .4rem}
+h2{font-size:1.85rem}.heading{gap:.4rem;padding-bottom:1rem}.heading small{font-size:.76rem}
+li{grid-template-columns:1fr;gap:.8rem;padding:1rem 0}
+.number{display:none}h3{font-size:1.65rem}
+footer{padding:1.5rem 0}
+}
+@media(max-width:23rem){header{font-size:.75rem}.jump{padding:0 .6rem}.brand{gap:.3rem}.brand span{padding-left:.3rem}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo<span>$mark Math Foundry</span></a><a class="jump" href="#workshops">Workshops ↓</a></header>
+<main>
+<div class="hero">
+<div><small>Mathematics in Lean 4</small>
+<h1>Math Foundry</h1>
+<p>At Huru, we’ve been playing with classic math problems alongside our AI agents. We’ve found some interesting results along the way. We check the proofs in Lean and share them here as they’re verified so you can build on them.</p></div>
+<figure>
+<svg viewBox="0 0 260 260" role="img" aria-labelledby="board-title board-desc">
+<title id="board-title">Eight queens</title>
+<desc id="board-desc">From left to right the queens occupy rows 1, 5, 8, 6, 3, 7, 2 and 4. Dashed lines mark the third queen’s diagonals.</desc>
+<defs><pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+<path fill="var(--wash)" d="M0 0h32v32H0zM32 32h32v32H32z"/>
+<path fill="none" stroke="var(--rule)" d="M0 32H64M32 0V64M0 0H64V64H0Z"/>
+</pattern></defs>
+<g transform="translate(2 2)">
+<rect width="256" height="256" fill="url(#grid)" stroke="currentColor"/>
+<path d="M0 160L96 256M64 256L256 64" stroke="var(--signal)" stroke-width="1.8" stroke-dasharray="4 4"/>
+<g fill="currentColor">$discs</g>
+<circle cx="80" cy="240" r="13" stroke="var(--signal)" fill="none"/>
+</g></svg>
+<figcaption>Eight queens. No shared row, column or diagonal.</figcaption>
+</figure>
+</div>
+<section id="workshops" aria-labelledby="list-title">
+<div class="heading"><h2 id="list-title">Workshops</h2><small>$label</small></div>
+$entries
+</section>
+</main>
+<footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div></footer>
+</body>
+</html>

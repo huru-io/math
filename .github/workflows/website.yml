@@ -1,0 +1,60 @@
+name: Website
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Push the audited image to GHCR after owner approval
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts
+      - run: sh site/build-image.sh
+  publish:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    permissions:
+      contents: read
+      packages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: sh site/build-image.sh
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push only the audited build and recheck by digest
+        run: |
+          set -euo pipefail
+          repo=ghcr.io/huru-io/math-web
+          tag="$repo:sha-$GITHUB_SHA"
+          docker tag math-web:check "$tag"
+          docker push "$tag" | tee "$RUNNER_TEMP/push.log"
+          hash=$(sed -nE 's/.*digest: (sha256:[0-9a-f]{64}) .*/\1/p' "$RUNNER_TEMP/push.log" | tail -1)
+          if ! [[ "$hash" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Registry push returned no manifest digest"
+            exit 1
+          fi
+          digest="$repo@$hash"
+          echo "::notice::Pulling $digest"
+          docker pull "$digest"
+          test "$(docker image inspect "$tag" --format '{{.Id}}')" = "$(docker image inspect "$digest" --format '{{.Id}}')"
+          sh site/check-image.sh "$RUNNER_TEMP/math-site" "$digest"
+          echo "::notice title=Verified image::$digest"
+          printf 'Verified `%s`\n' "$digest"  >> "$GITHUB_STEP_SUMMARY"

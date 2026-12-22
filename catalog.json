@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "id": "queens",
+      "title": "N-Queens",
+      "status": "checked",
+      "approved": true,
+      "release": "v0.1.1",
+      "lean": "v4.35.0",
+      "statement": "Queens.Headline.bounds",
+      "module": "Queens/Bounds/Headline.lean",
+      "commit": "4cab31ee081f9b8faff99858b7a464db5a062ad0",
+      "run": "50895448405",
+      "readings": {
+        "docs": "Docs",
+        "papers": "Papers",
+        "english-briefings": "English briefings"
+      },
+      "summary": "For sufficiently large n, every legal placement of at most 0.10168n queens extends to a solution. For n ≥ 61,030,304, some legal placement of fewer than 0.211966n queens has no completion."
+    }
+  ]
+}
