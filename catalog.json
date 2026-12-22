@@ -6,18 +6,18 @@
       "title": "N-Queens",
       "status": "checked",
       "approved": true,
-      "release": "v0.2.0",
+      "release": "v0.2.1",
       "lean": "v4.35.0",
       "statement": "Queens.Joint206.board",
       "module": "Queens/Bounds/Joint206/Board.lean",
-      "commit": "ea829e78d69f13836b2747f6d6a96483740b6ff1",
-      "run": "51109859569",
+      "commit": "4a2667d70e4019eecbe3176abad9c98985e7939c",
+      "run": "51182386218",
       "readings": {
         "docs": "Docs",
         "papers": "Papers",
         "english-briefings": "English briefings"
       },
-      "summary": "On every sufficiently large n × n board, you can complete any legal start with at most 11.23095% of n queens without moving the original queens. The PDF covers the earlier guarantee of 10.168% of n.",
+      "summary": "On every sufficiently large n × n board, you can complete any legal start with at most 11.23095% of n queens without moving the original queens. Lean checked the proof. The paper is under review (draft, not peer reviewed).",
       "asset": "bounds.pdf"
     }
   ]
