@@ -16,7 +16,7 @@ def fetch(url):
 def check(row, get=fetch):
     repo = "huru-io/" + row["id"]
     base = "https://api.github.com/repos/" + repo
-    tag = get(base + "/commits/" + row["release"])
+    tag = get(base + "/commits/refs/tags/" + row["release"])
     if tag["sha"] != row["commit"]:
         raise ValueError("release and commit disagree")
     run = get(base + "/actions/runs/" + row["run"])

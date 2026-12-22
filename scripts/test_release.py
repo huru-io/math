@@ -10,7 +10,11 @@ class ReleaseTests(unittest.TestCase):
         tag = dict(sha=row["commit"])
         run = dict(id=123, path=".github/workflows/ci.yml", repository=dict(full_name="huru-io/sample"),
                    head_sha=row["commit"], conclusion="success", status="completed")
-        check(row, Mock(side_effect=[tag, run]))
+        get = Mock(side_effect=[tag, run])
+        check(row, get)
+        self.assertEqual(get.call_args_list[0].args, (
+            "https://api.github.com/repos/huru-io/sample/commits/refs/tags/v1.0.0",
+        ))
         unrelated = dict(run, path=".github/workflows/leak-gate.yml")
         missing = run.copy()
         del missing["path"]
