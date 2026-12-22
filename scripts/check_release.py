@@ -19,13 +19,25 @@ def check(row, get=fetch):
     tag = get(base + "/commits/refs/tags/" + row["release"])
     if tag["sha"] != row["commit"]:
         raise ValueError("release and commit disagree")
-    run = get(base + "/actions/runs/" + row["run"])
+    run_url = base + "/actions/runs/" + row["run"]
+    run = get(run_url)
     if run.get("path") != ".github/workflows/ci.yml":
         raise ValueError("expected the component Lean CI workflow")
     if (str(run["id"]) != row["run"] or run["repository"]["full_name"] != repo
             or run["head_sha"] != row["commit"] or run["conclusion"] != "success"
             or run["status"] != "completed"):
         raise ValueError("missing successful build for the release commit")
+
+    attempt = run.get("run_attempt")
+    if type(attempt) is not int or attempt < 1:
+        raise ValueError("missing workflow run attempt")
+    result = get(f"{run_url}/attempts/{attempt}/jobs?per_page=100")
+    jobs = result["jobs"]
+    if len(jobs) != result["total_count"]:
+        raise ValueError("incomplete job list")
+    proof = [job for job in jobs if job["name"] == "verify"]
+    if len(proof) != 1 or proof[0].get("conclusion") != "success":
+        raise ValueError("expected one successful verify job")
 
 
 def main(doc):
