@@ -20,6 +20,8 @@ def check(row, get=fetch):
     if tag["sha"] != row["commit"]:
         raise ValueError("release and commit disagree")
     run = get(base + "/actions/runs/" + row["run"])
+    if run.get("path") != ".github/workflows/ci.yml":
+        raise ValueError("expected the component Lean CI workflow")
     if (str(run["id"]) != row["run"] or run["repository"]["full_name"] != repo
             or run["head_sha"] != row["commit"] or run["conclusion"] != "success"
             or run["status"] != "completed"):

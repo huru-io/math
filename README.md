@@ -13,7 +13,7 @@ python3 scripts/build.py > index.html
 
 Open either HTML file locally. The private preview includes every draft and must stay private. The default build shows only the title and public question for coming-soon workshops, omits other unapproved entries and checks each eligible GitHub destination anonymously, failing on errors or redirects. The Source link appears when GitHub serves this repository anonymously. A 404 for this repository alone omits the link. Other errors stop the build. Only use output from a successful build. The generated page uses inline SVG and CSS with no scripts or remote assets.
 
-Before promoting a release, run `scripts/check_release.py` with Python 3 to compare approved tags and successful build revisions via the public GitHub API. Review proof evidence, rights and public visibility separately before setting approval. Publishing requires approval from the project owner. Never serve the source tree.
+Before promoting a release, run `scripts/check_release.py` with Python 3 to compare approved tags and successful build revisions via the public GitHub API. Use the run ID from the component’s `.github/workflows/ci.yml` Lean checks. Other workflows can pass on the same commit without compiling the proofs. Review proof evidence, rights and public visibility separately before setting approval. Publishing requires approval from the project owner. Never serve the source tree.
 
 ## Website image
 
