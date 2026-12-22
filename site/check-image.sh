@@ -25,6 +25,11 @@ cid=$(docker run -d --read-only --tmpfs /tmp -p 127.0.0.1::8080 "$image")
 addr=$(docker port "$cid" 8080/tcp)
 curl --retry 5 --retry-connrefused -fsS "http://$addr/" > "$work/page"
 cmp "$context/index.html" "$work/page"
-for path in catalog.json .git/config preview.html 50x.html; do
+script=$(python3 scripts/build.py --script-name)
+curl -fsS -D "$work/headers" "http://$addr/$script" > "$work/script"
+cmp "$context/$script" "$work/script"
+grep -qi "^content-type: application/javascript" "$work/headers"
+grep -qi "script-src 'self';" "$work/headers"
+for path in catalog.json .git/config preview.html 50x.html scene.js scene.0000000000000000.js; do
   test "$(curl -sS -o /dev/null -w '%{http_code}' "http://$addr/$path")" = 404
 done

@@ -1,5 +1,6 @@
 """Generate one offline HTML preview on stdout."""
 import argparse
+import hashlib
 from base64 import b64encode
 import json
 from html import escape
@@ -9,12 +10,19 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 
 from catalog import unique, validate
+from still import draw
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 BRAND = ROOT / "site/brand"
 SITE_SOURCE = "https://github.com/huru-io/math"
+SCENE = ROOT / "site/scene.js"
+
+
+def script_name(data):
+    """The served name changes with the content, so a cached copy is never stale."""
+    return f"scene.{hashlib.sha256(data).hexdigest()[:16]}.js"
 
 
 def fonts():
@@ -98,12 +106,16 @@ def render(doc, private=False, verify=public):
     return Template((ROOT / "site/page.html").read_text(encoding="utf8")).substitute(
         source_link=source_link, mark=mark, favicon=b64encode(icon.encode()).decode(),
         fonts=fonts(), logo=(BRAND / "huru.svg").read_text().replace("#fff", "currentColor"),
-        discs=discs, entries=entries, label="Private preview" if private else "Public index")
+        discs=discs, still=draw(), script=script_name(SCENE.read_bytes()), entries=entries, label="Private preview" if private else "Public index")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--private", action="store_true", help="include unapproved entries")
+    parser.add_argument("--script-name", action="store_true", help="print the scene's served name and stop")
     args = parser.parse_args()
+    if args.script_name:
+        print(script_name(SCENE.read_bytes()))
+        raise SystemExit
     doc = json.loads((ROOT / "catalog.json").read_text(encoding="utf8"), object_pairs_hook=unique)
     print(render(doc, args.private))

@@ -8,6 +8,8 @@ The Huru wordmark and sigma anvil sit beside a link to Workshops. The introducti
 
 The diagram shows eight queens in rows 1, 5, 8, 6, 3, 7, 2, 4 of successive columns, counting from the top. Dashed lines trace the diagonals of the third queen. The accessible description gives the same coordinates. This example illustrates a witness for one size only.
 
+Behind them a scene casts queens onto boards. One of them completes the diagram’s own placement from two given queens. It illustrates placements and claims nothing about how many queens can always be completed. The text keeps WCAG AA contrast over every frame.
+
 ## Workshops
 
 Each numbered workshop has a stable fragment such as `#workshop-queens`. Its title links to the repository. The card states the scope of the result, then links to the exact statement, build evidence, citation and readings. The release and Lean version appear below the links.
@@ -22,4 +24,4 @@ Test both palettes at 320, 390, 768 and 1440 pixels and at 200% zoom. Check keyb
 
 ## Static build
 
-Generate semantic HTML and CSS from the versioned catalog. Reject duplicate IDs, escape text and verify each published GitHub destination anonymously. Keep drafts out of the published page. The browser needs no client JavaScript, runtime API calls, analytics or remote fonts.
+Generate semantic HTML and CSS from the versioned catalog. Reject duplicate IDs, escape text and verify each published GitHub destination anonymously. Keep drafts out of the published page. The page is complete without client JavaScript. One self-hosted script draws the moving background and nothing else. There are no runtime API calls, analytics or remote fonts.

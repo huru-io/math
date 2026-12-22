@@ -1,6 +1,6 @@
 # Math Foundry design review
 
-Public workshop preview. The N-Queens card links to the verified bounds, build, citation, guide, paper and English briefings for v0.1.0. The highlighted queen shows how both diagonals pass through empty squares.
+The introduction with the scene during its eight by eight board: two queens were given, the others are cast one at a time. Below it, the N-Queens workshop links to the statement, build, citation, paper and readings. The small diagram shows how both diagonals of one queen pass through empty squares.
 
 ## Desktop
 
