@@ -22,8 +22,8 @@ jobs:
       - run: python3 -m unittest discover -s scripts
   publish:
     needs: check
-    # Publishing stays disabled pending separate review and approval.
-    if: false && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    environment: release
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
     permissions:
       contents: read
       packages: write
