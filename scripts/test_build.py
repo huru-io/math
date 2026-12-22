@@ -1,10 +1,10 @@
 import json
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from urllib.error import HTTPError
 
-from build import ROOT, SITE_SOURCE, render
+from build import ROOT, SITE_SOURCE, public, render
 
 DRAFT = dict(id="secret", title="Unpublished", summary="<img onerror=x>", status="draft", approved=False)
 CHECKED = dict(id="sample", title="A & B", summary="x < y", status="checked", approved=True,
@@ -106,6 +106,34 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(card.count('href='), len(urls))
             for url in urls:
                 self.assertIn(f'href="{url}"', card)
+
+    def test_release_pdf(self):
+        check = Mock()
+        page = render(catalog(dict(CHECKED, asset="bounds.pdf")), verify=check)
+        url = "https://github.com/huru-io/sample/releases/download/v1.0.0/bounds.pdf"
+        self.assertIn(f'href="{url}">Paper (PDF)</a>', page)
+        check.assert_any_call(url)
+        for asset in ("", "../a.pdf", "a.pdf?b", 42, "other.html"):
+            with self.subTest(asset=asset), self.assertRaises(ValueError):
+                render(catalog(dict(CHECKED, asset=asset)), verify=self.fail)
+
+    @patch("build.urlopen")
+    def test_release_redirect(self, request):
+        url = "https://github.com/huru-io/sample/releases/download/v1.0.0/bounds.pdf"
+        response = request.return_value.__enter__.return_value
+        response.getcode.return_value = 200
+        response.url = "https://release-assets.githubusercontent.com/example"
+        response.read.return_value = b"%PDF-"
+        public(url)
+        with self.assertRaises(ValueError):
+            public(SITE_SOURCE)
+        response.read.return_value = b"<html"
+        with self.assertRaises(ValueError):
+            public(url)
+        response.read.return_value = b"%PDF-"
+        response.url = "https://release-assets.githubusercontent.com.invalid/example"
+        with self.assertRaises(ValueError):
+            public(url)
 
     def test_invalid_readings(self):
         for value in (None, [], {}, {"a": 3}, {"a": " "}, {"a": "x\ny"},
