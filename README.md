@@ -17,9 +17,9 @@ Before promoting a release, run `scripts/check_release.py` with Python 3 to comp
 
 ## Website image
 
-On pull requests and main pushes, Website runs the tests, builds the default page and checks a local Linux amd64 image. Reproduce on a Docker host with `RUNNER_TEMP=$(mktemp -d) sh site/build-image.sh`. The build context contains only the generated index and static server configuration. The audit pins the reviewed Dockerfile and server configuration by digest. Review both before updating those hashes. It compares exported files with the pinned nginx base, checks runtime settings, scans new and changed files for private markers and probes the read-only container on port 8080.
+On pull requests and main pushes, Website runs the Python tests. To build the default page and audit the Linux amd64 image locally, run `RUNNER_TEMP=$(mktemp -d) sh site/build-image.sh` on a Docker host and attach the command and full output to the pull request. The build context contains only the generated index and static server configuration. The audit pins the reviewed Dockerfile and server configuration by digest. Review both before updating those hashes. It compares exported files with the pinned nginx base, checks runtime settings, scans new and changed files for private markers and probes the read-only container on port 8080.
 
-Only after owner approval, a maintainer can manually run Website on main with publish enabled. This pushes the audited local image as `ghcr.io/huru-io/math-web:sha-<commit>` and checks it again by digest. The workflow performs no deployment. Review the generated page manually for sensitive content that pattern checks could miss.
+Publishing is disabled pending a separate trusted runner. Once enabled, publishing requires owner approval and a manual Website run on main. The job pushes the audited local image as `ghcr.io/huru-io/math-web:sha-<commit>` and checks it again by digest. The workflow performs no deployment. Review the generated page manually for sensitive content that pattern checks could miss.
 
 ## Brand assets
 
