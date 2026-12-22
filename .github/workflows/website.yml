@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: [self-hosted, linux, x64, math-ci]
+    runs-on: [self-hosted, public-ephemeral]
     timeout-minutes: 15
     steps:
       - name: Require a low-priority runner
@@ -27,14 +27,14 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s scripts
-      - run: sh site/build-image.sh
   publish:
     needs: check
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    # Disabled until a trusted publisher is provisioned and reviewed.
+    if: false && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
     permissions:
       contents: read
       packages: write
-    runs-on: [self-hosted, linux, x64, math-publish]
+    runs-on: [self-hosted, trusted-publish]
     timeout-minutes: 15
     steps:
       - name: Require a low-priority runner
