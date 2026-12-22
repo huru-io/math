@@ -7,10 +7,14 @@ import sys
 import tarfile
 from pathlib import Path
 
+from build import script_name
 from catalog import validate, unique
 
 HTML = "usr/share/nginx/html/index.html"
 CONF = "etc/nginx/conf.d/default.conf"
+# The page may load one script of ours, by the name its content gives it.
+SCRIPT = re.compile(rb'<script src="(scene\.[0-9a-f]{16}\.js)" defer fetchpriority="low"></script>')
+FOLDER = "usr/share/nginx/html/"
 LEAK = re.compile(rb"private preview|\.svc\.cluster\.local|/(?:home|users)/|"
                   rb"gh[pousr]_[a-z0-9]{20,}|github_pat_|AKIA[A-Z0-9]{16}|"
                   rb"-----BEGIN [A-Z ]*PRIVATE KEY-----", re.I)
@@ -31,7 +35,21 @@ def unsafe(data):
                for size in (8, 9) for i in range(len(lower) - size + 1))
 
 
-def check_page(page, allowed):
+def check_script(data):
+    text = data.decode("utf8")
+    urls = set(re.findall(r"(?:https?:|wss?:)?//[\w-]+\.[\w.-]+[^\s\"'`)]*", text)) - {"http://www.w3.org/1999/xhtml"}
+    if urls:
+        raise ValueError(f"external address in script: {sorted(urls)[:3]}")
+    if unsafe(data) or re.search(r"\beval\s*\(|\bnew Function\b|\bimport\s*\(|importScripts|XMLHttpRequest|"
+                                 r"\bfetch\s*\(|sendBeacon|WebSocket|EventSource|huru-io/", text):
+        raise ValueError("unsafe or private content in script")
+
+
+def check_page(page, allowed, script=None):
+    if script is not None:
+        if SCRIPT.findall(page) != [script.encode()]:
+            raise ValueError("expected exactly one fingerprinted script")
+        page = SCRIPT.sub(b"", page)
     if unsafe(page) or re.search(rb"<(?:script|iframe|object|embed|form)\b|"
                                       rb"\son\w+\s*=|javascript:|<!--", page, re.I):
         raise ValueError("unsafe or private content")
@@ -41,7 +59,7 @@ def check_page(page, allowed):
             raise ValueError("unapproved repository")
 
 
-def snapshot(path, allowed, baseline=None):
+def snapshot(path, allowed, baseline=None, script=None):
     result = {}
     with tarfile.open(path) as archive:
         for item in archive:
@@ -52,20 +70,25 @@ def snapshot(path, allowed, baseline=None):
                 raise ValueError("duplicate image path")
             data = archive.extractfile(item).read() if item.isfile() else b""
             result[name] = (item.type, item.linkname, hashlib.sha256(data).digest())
-            if baseline is None or (name not in (HTML, CONF) and baseline.get(name) == result[name]):
+            if baseline is None or (name not in (HTML, CONF, FOLDER + str(script)) and baseline.get(name) == result[name]):
                 continue
             if unsafe(data) or unsafe(name.encode()):
                 raise ValueError(f"leak marker in image at {name}")
             if name == HTML:
-                check_page(data, allowed)
+                check_page(data, allowed, script)
+            elif script and name == FOLDER + script:
+                check_script(data)
             elif re.search(rb"huru-io/[\w-]+", data, re.I):
                 raise ValueError("repository reference outside HTML")
     return result
 
 
-def compare(base, image, context):
+def compare(base, image, context, script=None):
     expected = base.copy()
-    for name, src in [(HTML, "index.html"), (CONF, "default.conf")]:
+    files = [(HTML, "index.html"), (CONF, "default.conf")]
+    if script:
+        files.append((FOLDER + script, script))
+    for name, src in files:
         expected[name] = (tarfile.REGTYPE, "", hashlib.sha256((context / src).read_bytes()).digest())
     if image != expected:
         changed = sorted(k for k in image.keys() | expected.keys() if image.get(k) != expected.get(k))
@@ -83,16 +106,21 @@ if __name__ == "__main__":
         sys.__excepthook__(kind, error, trace)
     sys.excepthook = annotate
     if hashlib.sha256(Path("site/Dockerfile").read_bytes()).hexdigest() != (
-            "bace7781b7840974ff5e9936fd540454bf41c88a0033d5232e0503cad256d650"):
+            "7cc1cb2e990ffa91e163add026e192aa265ff114e602f25205f82b7dea471559"):
         raise ValueError("review changes to site/Dockerfile before updating its digest")
     if hashlib.sha256(Path("site/default.conf").read_bytes()).hexdigest() != (
-            "cce1de69eefd222517b8052d1d6ab05e3f3c75c1368a9071668d71e822dab5f3"):
+            "b7baee6b5861a940c78b75e46586148551b19acf54390c104e2fc7e805a0517c"):
         raise ValueError("review changes to site/default.conf before updating its digest")
     context = Path(sys.argv[1])
     doc = json.loads(Path("catalog.json").read_text(), object_pairs_hook=unique)
     validate(doc)
     allowed = {c["id"] for c in doc["components"] if c["approved"]}
-    check_page((context / "index.html").read_bytes(), allowed)
+    scripts = sorted(p.name for p in context.glob("*.js"))
+    if len(scripts) != 1 or scripts[0] != script_name((context / scripts[0]).read_bytes()):
+        raise ValueError("expected one script named after its content")
+    script = scripts[0]
+    check_script((context / script).read_bytes())
+    check_page((context / "index.html").read_bytes(), allowed, script)
     if len(sys.argv) > 2:
         base, image = map(inspect, sys.argv[2:4])
         layers = base["RootFS"]["Layers"]
@@ -105,4 +133,4 @@ if __name__ == "__main__":
             if image["Config"][key] != base["Config"][key]:
                 raise ValueError("runtime override")
         baseline = snapshot(sys.argv[4], allowed)
-        compare(baseline, snapshot(sys.argv[5], allowed, baseline), context)
+        compare(baseline, snapshot(sys.argv[5], allowed, baseline, script), context, script)

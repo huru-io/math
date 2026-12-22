@@ -20,6 +20,13 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s scripts
+      - name: Rebuild the scene from its pinned sources and compare
+        run: |
+          set -euo pipefail
+          cd site/scene
+          npm ci --ignore-scripts --no-audit --no-fund
+          SCENE_OUT="$RUNNER_TEMP/scene.js" npm run build
+          cmp ../scene.js "$RUNNER_TEMP/scene.js"
   publish:
     needs: check
     environment: release
