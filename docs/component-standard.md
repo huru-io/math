@@ -56,14 +56,29 @@ Use a stable lowercase repository slug as id and plain text for title and summar
 | Field | Meaning |
 | --- | --- |
 | commit | Full lowercase 40-digit source SHA |
-| release | Release tag resolving to that SHA |
+| release | Tag under `refs/tags/` resolving to that SHA |
 | lean | Exact v4.x.y release from lean-toolchain |
 | statement | Fully qualified Lean declaration |
 | module | Repository-relative .lean file containing the declaration |
-| run | Decimal GitHub Actions run ID for that commit |
+| run | Decimal run ID for the component’s Lean CI workflow at that commit |
 
 A checked entry may include a nonempty `readings` object such as `{"guide":"Guide","examples":"Examples"}`. Keys are unique README heading fragments made of lowercase ASCII letters and digits with single hyphens between words. Values are plain-text labels in display order. The builder checks anonymous access to the pinned README once. Verify each fragment against the rendered headings during review. Omit this field for workshops without readings.
 
 Version 1 features one representative theorem per component. Use the summary to state its exact scope. Derive the base URL from https://github.com/huru-io/ and id. Append /blob/{commit}/{module}, /blob/{commit}/CITATION.cff and /actions/runs/{run} for evidence links. Escape all rendered text.
 
-From the site root run `python3 scripts/catalog.py catalog.json` and `python3 -m unittest discover -s scripts`. The validator checks structure only. Before setting approved to true, record publication approval from the project owner and confirm the release, source, citation, successful CI run and axiom review match. Keep private drafts out of public source history. Before publishing the site, audit its history and generate from approved checked entries only. Verify repository visibility and anonymous access to every destination at build time. Abort public output if verification fails. Never ship the raw source manifest.
+### Selecting and checking a run
+
+Open the component’s `.github/workflows/ci.yml` run for the tagged commit. Copy the number after `/actions/runs/` into `run` as a string. A job URL also contains a number after `/job/`. That number identifies an individual job and cannot identify the workflow run.
+
+Confirm the latest attempt completed successfully and includes exactly one successful job named `verify`. Check its logs for the build, smoke tests and axiom report. GitHub can report a successful workflow even when a proof job was skipped. After a rerun, check the latest attempt again because the run ID stays the same.
+
+Run these offline checks from the site root to validate the catalog structure and exercise the test suite.
+
+```sh
+python3 scripts/catalog.py catalog.json
+python3 -m unittest discover -s scripts
+```
+
+Before setting approved to true, record publication approval from the project owner and confirm the release, source, citation, successful CI run and axiom review match. Then run `python3 scripts/check_release.py` with network access. It queries GitHub only for approved checked entries. A branch with the release name cannot substitute for a tag.
+
+Keep private drafts out of public source history. Before publishing the site, audit its history and generate from approved checked entries only. Verify repository visibility and anonymous access to every destination at build time. Abort public output if verification fails. Never ship the raw source manifest.
