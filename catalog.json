@@ -23,10 +23,10 @@
       "caption": "Six dots, every pair joined. Exactly two single-colour triangles.",
       "status": "checked",
       "approved": true,
-      "release": "v0.1.0",
+      "release": "v0.1.1",
       "lean": "v4.35.0",
-      "commit": "4b9760e4df88a68dad161b59d0bb7f36d8a11b84",
-      "run": "51206493404",
+      "commit": "42f53f7bff94653757e0f8520ddb07ddeaaa3807",
+      "run": "51370266641",
       "summary": "Join every pair of six dots in red or blue. At least two triangles then have all three sides the same colour. To get exactly two, split the dots into two groups of three. Use red within each group and blue between them."
     }
   ]
