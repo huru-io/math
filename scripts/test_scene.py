@@ -146,15 +146,15 @@ class SceneTests(unittest.TestCase):
             self.assertNotIn("nan", draw(name))
 
     def test_drawings_are_the_same_on_every_machine(self):
-        """Another maths library may round the last digit of a sine or cosine the other way."""
-        def other(function, dice):
-            return lambda x: math.nextafter(function(x), dice.choice((-2, 2)))
+        """Another maths library may round the last digit the other way."""
+        def other(function):
+            return lambda *x: math.nextafter(function(*x), dice.choice((-4, 4)))
 
         dice = random.Random(0)
+        library = {name: other(getattr(math, name)) for name in ("sin", "cos", "acos", "atan2")}
         for scene in (still.queens, still.triangles, still.plain):
             expected = scene()
-            with self.subTest(scene=scene.__name__), \
-                    patch.multiple(still, sin=other(math.sin, dice), cos=other(math.cos, dice)):
+            with self.subTest(scene=scene.__name__), patch.multiple(still, **library):
                 self.assertTrue(scene() == expected, "the drawing depends on the machine")
 
     def test_a_workshop_needs_no_scene(self):
