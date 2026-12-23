@@ -1,16 +1,18 @@
 # Math Foundry design review
 
-The introduction with the scene during its eight by eight board: two queens were given, the others are cast one at a time. Below it, the N-Queens workshop links to the statement, build, citation, paper and readings. The small diagram shows how both diagonals of one queen pass through empty squares.
+One card per workshop, with the scene that belongs to it. Queens stand on a closed board. In the triangles scene the two red triangles are linked and one of them is alight.
 
 ## Desktop
 
-![Light desktop](light-1440.png)
-![Dark desktop](dark-1440.png)
+![Queens, dark desktop](queens-dark-1440.jpg)
+![Triangles, dark desktop](triangles-dark-1440.jpg)
+![Triangles drawn on the table, light desktop](triangles-light-1440.jpg)
+![Halfway between the two](between-dark-1440.jpg)
 
 ## Phone
 
-![Light phone](light-390.png)
-![Dark phone](dark-390.png)
+![Queens, light phone](queens-light-390.jpg)
+![Triangles, dark phone](triangles-dark-390.jpg)
 
 ## Mark selection
 

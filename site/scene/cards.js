@@ -1,0 +1,95 @@
+// The card selector. The cards are a scrolling list that works on its own; this adds
+// arrows, dots, keys and dragging, and tells the background where the reader is.
+import {clamp} from './tools.js';
+
+export function cards(hero, moved) {
+  const row = hero.querySelector('.cards'), list = row ? [...row.children] : [];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const step = () => list.length > 1 ? list[1].offsetLeft - list[0].offsetLeft : 1;
+  const place = () => row ? clamp(row.scrollLeft / step(), 0, Math.max(list.length - 1, 0)) : 0;
+  const ids = list.map(card => card.dataset.workshop);
+  if (list.length < 2) return {ids, place};
+
+  const box = hero.querySelector('.picker'), bar = box.querySelector('.steps'), said = box.querySelector('.said');
+  const [back, next] = bar.querySelectorAll('.step'), dots = [...bar.querySelectorAll('.dot')];
+  let current = -1, asked = -1e9, aimed = 0;
+  bar.hidden = false;
+
+  function mark() {
+    const now = Math.round(place());
+    if (now === current) return;
+    current = now;
+    dots.forEach((dot, i) => i === now ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current'));
+    // Not disabled: a button that is disabled while focused drops the keyboard reader's place.
+    back.setAttribute('aria-disabled', now === 0);
+    next.setAttribute('aria-disabled', now === list.length - 1);
+    for (const still of hero.querySelectorAll('.still')) still.classList.toggle('on', still.dataset.workshop === ids[now]);
+  }
+  function go(to, speak) {
+    to = clamp(to, 0, list.length - 1);
+    aimed = to; asked = performance.now();
+    row.scrollTo({left: to * step(), behavior: calm.matches ? 'instant' : 'smooth'});
+    if (speak) said.textContent = `Card ${to + 1} of ${list.length}: ${list[to].dataset.title}`;
+  }
+  // Two quick presses move two cards, although the first is still under way.
+  const near = () => performance.now() - asked < 500 ? aimed : Math.round(place());
+  back.addEventListener('click', () => go(near() - 1, true));
+  next.addEventListener('click', () => go(near() + 1, true));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => go(i, true)));
+  box.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const to = {ArrowLeft: near() - 1, ArrowRight: near() + 1, Home: 0, End: list.length - 1}[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    go(to, true);
+  });
+  row.addEventListener('scroll', () => { mark(); moved(); }, {passive: true});
+  // A resize keeps the reader's card.
+  let wide = row.clientWidth;
+  new ResizeObserver(() => {
+    if (row.clientWidth === wide) return;
+    wide = row.clientWidth;
+    row.scrollTo({left: Math.max(current, 0) * wide, behavior: 'instant'});
+    moved();
+  }).observe(row);
+
+  // Fingers swipe the row natively. A mouse drags it, and a finger may also swipe over the background.
+  let grip = null;
+  hero.addEventListener('pointerdown', event => {
+    const inside = row.contains(event.target), touch = event.pointerType === 'touch';
+    if (event.button || touch === inside || event.target.closest('button')) return;
+    grip = {id: event.pointerId, x: event.clientX, from: row.scrollLeft, card: near(), inside, moved: 0, when: event.timeStamp};
+  });
+  addEventListener('pointermove', event => {
+    if (!grip || event.pointerId !== grip.id) return;
+    const by = event.clientX - grip.x;
+    if (!grip.moved) {
+      if (Math.abs(by) < 7) return;
+      row.classList.add('held');
+      getSelection()?.removeAllRanges();
+    }
+    grip.moved = by;
+    // Over the wide background a third of the way across is a whole card.
+    row.scrollLeft = grip.from - by * (grip.inside ? 1 : step() / Math.min(innerWidth * .6, 420));
+  }, {passive: true});
+  const drop = event => {
+    if (!grip || event.pointerId !== grip.id) return;
+    const {moved: by, card, when} = grip, flick = Math.abs(by) > 30 && event.timeStamp - when < 350;
+    grip = null;
+    if (!by) return;
+    const to = flick || Math.abs(place() - card) > .3 ? card - Math.sign(by) : card;
+    go(to);
+    // Snapping returns once the row has arrived, or it would jump there.
+    const settle = () => row.classList.remove('held');
+    if (calm.matches || Math.abs(place() - clamp(to, 0, list.length - 1)) < .01) settle();
+    else { row.addEventListener('scrollend', settle, {once: true}); setTimeout(settle, 900); }
+  };
+  addEventListener('pointerup', drop);
+  addEventListener('pointercancel', drop);
+  // The end of a drag is not a click on the link under it.
+  row.addEventListener('click', event => { if (row.classList.contains('held')) event.preventDefault(); }, true);
+  row.addEventListener('dragstart', event => event.preventDefault());
+
+  mark();
+  return {ids, place};
+}

@@ -4,125 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Math Foundry · Huru</title>
-<meta name="description" content="How many queens can you place and still finish the board? How few single-colour triangles can six dots make? Explore both puzzles and their Lean proofs.">
+<meta name="description" content="Classic maths problems with proofs checked by Lean: an improved bound for finishing a board of queens (draft paper), and a known 1959 result on single-colour triangles.">
 <meta property="og:title" content="Math Foundry · Huru">
-<meta property="og:description" content="How many queens can you place and still finish the board? How few single-colour triangles can six dots make? Explore both puzzles and their Lean proofs.">
+<meta property="og:description" content="Classic maths problems with proofs checked by Lean: an improved bound for finishing a board of queens (draft paper), and a known 1959 result on single-colour triangles.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,$favicon">
 <style>
 $fonts
 :root{color-scheme:light dark;--white:#fff;--black:#0a0a0a;--dark:#121212;--gray-100:#ebebeb;--gray-200:#a8a8a8;--gray-300:#757575;--gray-400:#4d4d4d;
 --radius-sm:12px;--radius-md:16px;--radius-lg:20px;--radius-xl:40px;--radius-full:50px;
---paper:var(--white);--ink:var(--black);--muted:var(--gray-400);--panel:var(--gray-100);--wash:#0000000d;--rule:#0002;--signal:#006b56;--tile-a:#dfe2e1;--tile-b:#b9bfbd;--groove:#8b9491;--queen:#16201d;--edge:#757575}
-@media(prefers-color-scheme:dark){:root{--paper:var(--dark);--ink:var(--white);--muted:var(--gray-200);--panel:#242424;--rule:#fff3;--wash:#ffffff0b;--signal:#77e2c3;--tile-a:#191c1c;--tile-b:#262b2a;--groove:#3d4644;--queen:#dfe7e4;--edge:#8a8a8a}}
+--paper:var(--white);--ink:var(--black);--muted:var(--gray-400);--panel:var(--gray-100);--wash:#0000000d;--rule:#0002;--signal:#006b56;--tile-a:#dfe2e1;--tile-b:#b9bfbd;--groove:#8b9491;--queen:#16201d;--edge:#757575;--red:#c22a1c;--blue:#2458c9}
+@media(prefers-color-scheme:dark){:root{--paper:var(--dark);--ink:var(--white);--muted:var(--gray-200);--panel:#242424;--rule:#fff3;--wash:#ffffff0b;--signal:#77e2c3;--tile-a:#191c1c;--tile-b:#262b2a;--groove:#3d4644;--queen:#dfe7e4;--edge:#8a8a8a;--red:#ff5a45;--blue:#6f9dff}}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:1rem/1.5 Inter,sans-serif;letter-spacing:-.025em;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
 html,body{overflow-x:clip}
-header,main,.foot{width:min(92%,80rem);margin:auto}
-header,.foot,.heading,.links,.brand{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-header,section{position:relative;z-index:1}
+header,main,footer .foot{width:min(92%,80rem);margin:auto}
+header,footer .foot,.card .foot,.brand{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header{position:relative;z-index:1}
 header{padding:1.25rem 0;font-weight:500;font-size:.9rem}
 a{color:inherit;text-underline-offset:.24em;display:inline-flex;align-items:center;min-height:44px;max-width:100%}
 a:focus-visible{outline:3px solid var(--signal);outline-offset:4px}
-header a,h3 a,.brand{text-decoration:none}
+header a,.brand{text-decoration:none}
 a:hover{text-decoration:underline}
 .brand{gap:.8rem;font-weight:550;letter-spacing:-.04em}
 .brand svg{height:1.28rem}
 .brand span{display:flex;align-items:center;gap:.35rem;fill:currentColor;border-left:1px solid var(--rule);padding-left:.8rem}
-.jump{padding:0 1.25rem;background:var(--ink);color:var(--paper);border-radius:var(--radius-full)}
 /* The stage is laid out the same way with and without the scene, so nothing moves when it starts. */
-.hero{--stage:min(66rem,58vw,94svh);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.35fr) 1fr;gap:2rem;align-items:start;align-content:space-between;grid-template-rows:auto 1fr;min-height:clamp(38rem,calc(100svh - 5.25rem),60rem);padding:clamp(1.5rem,6svh,4.5rem) 1rem 1.5rem}
+.hero{touch-action:pan-y pinch-zoom;--stage:min(66rem,58vw,94svh);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.35fr) 1fr;gap:1.5rem 2rem;align-items:start;align-content:space-between;grid-template-rows:auto 1fr;min-height:clamp(38rem,calc(100svh - 5.25rem),60rem);padding:clamp(1.5rem,5svh,4.5rem) 1rem 1.5rem}
 .hero>div:first-child{position:relative;z-index:0;padding-right:2rem}
 /* Whatever passes behind the words is held back to keep them readable. */
 .hero>div:first-child:before{content:"";position:absolute;z-index:-1;inset:-4rem -5rem;background:var(--paper);opacity:.88;-webkit-mask:linear-gradient(90deg,#0000,#000 5rem calc(100% - 5rem),#0000),linear-gradient(#0000,#000 4rem calc(100% - 4rem),#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 5rem calc(100% - 5rem),#0000),linear-gradient(#0000,#000 4rem calc(100% - 4rem),#0000);mask-composite:intersect}
-.stage{position:absolute;z-index:-1;inset:-5.25rem calc(50% - 50vw) -5rem;overflow:clip;pointer-events:none}
+.stage{position:absolute;z-index:-1;inset:-5.25rem calc(50% - 50vw) 0;overflow:clip;pointer-events:none}
 .still,.scene{position:absolute}
 .still{width:var(--stage);aspect-ratio:1;right:calc(24vw - var(--stage)/2);top:calc(48% - var(--stage)/2)}
 .still .a{fill:var(--tile-a)}.still .b{fill:var(--tile-b)}.still .a,.still .b{stroke:var(--groove);stroke-width:1.5}
 .still .a.e{stroke:var(--tile-a)}.still .b.e{stroke:var(--tile-b)}.still .q.r{stroke:var(--groove);stroke-width:3}
 .still .l{fill:none;stroke:var(--signal);stroke-width:3;opacity:.5}.still .q{fill:var(--queen)}
 .scene{inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.1s;-webkit-mask:linear-gradient(#000 82%,#0000);mask:linear-gradient(#000 82%,#0000)}
-.still{transition:opacity 1.1s}
-.live .scene{opacity:1}.live .still{opacity:0}
+.still{opacity:0;transition:opacity 1.1s}.still.on{opacity:1}
+.still .pane{fill:var(--red);opacity:.1}.still .lit{opacity:.34}.still .red,.still .blue{fill:none;stroke:var(--red);stroke-width:20;stroke-linecap:round}.still .blue{stroke:var(--blue);stroke-width:11}
+.live .scene{opacity:1}.live .still.on{opacity:0}
 .motion{position:absolute;right:1rem;bottom:1.5rem;font:500 .875rem/1 Inter,sans-serif;letter-spacing:-.02em;min-height:44px;padding:0 1.1rem;display:flex;align-items:center;gap:.55rem;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius-full);cursor:pointer}
 .motion[hidden]{display:none}
 .motion:focus-visible{outline:3px solid var(--signal);outline-offset:4px}
 .motion svg{width:.8rem;height:.8rem;fill:currentColor}
 .motion .play,.motion[data-paused=true] .pause{display:none}.motion[data-paused=true] .play{display:block}
-h1,h2,h3{font:550 2.75rem/1 'Inter Tight',sans-serif;letter-spacing:-.05em}
-h1{font-size:clamp(3rem,7.25vw,6.6rem);letter-spacing:-.065em;margin:1.2rem 0}
-.hero p{font-size:clamp(1rem,1.6vw,1.4rem);max-width:46ch;color:var(--muted);text-wrap:pretty}
-small,.number,code,figcaption{font-size:.875rem;color:var(--muted)}
+h1,h2{font:550 1.45rem/1.1 'Inter Tight',sans-serif;letter-spacing:-.05em}
+h1{font-size:clamp(3rem,min(7.25vw,12svh),6.6rem);letter-spacing:-.065em;margin:1.2rem 0}
+.hero p{font-size:clamp(1rem,min(1.6vw,2.6svh),1.4rem);max-width:46ch;color:var(--muted);text-wrap:pretty}
+small,figcaption{font-size:.875rem;color:var(--muted)}
 .hero small{font-weight:550;display:flex;align-items:center;gap:.6rem}
 .hero small:before{content:"";width:.55rem;height:.55rem;background:var(--signal);border-radius:50%}
-figure{grid-column:1;align-self:end;justify-self:start;display:flex;align-items:center;gap:1rem;padding:.9rem 1.1rem .9rem .9rem;background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius-md)}
-figure svg{width:6.5rem;flex:none;display:block}
-figcaption{text-wrap:balance;max-width:11rem}
-section{padding:clamp(2rem,5vw,5rem) 1rem}
-.heading{padding-bottom:1.5rem;border-bottom:1px solid var(--rule)}
-li{display:grid;grid-template-columns:3rem 1fr auto;gap:1rem;align-items:baseline;padding:1.75rem 0}
-li div{min-width:0}
-li p{color:var(--muted);margin-top:.45rem;max-width:64ch}
-li small{padding:.35rem 1rem;background:var(--panel);border-radius:var(--radius-full);justify-self:start}
-h3{font-size:2rem}
-.links{justify-content:flex-start;margin-top:1rem}
-.empty{padding:2rem 0;color:var(--muted)}
+/* The cards scroll and snap by themselves. The script adds arrows, dots, dragging and the scene behind. */
+.picker{grid-column:1;align-self:end;justify-self:start;width:min(100%,40rem);background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius-md);overflow:hidden}
+.cards{position:relative;list-style:none;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
+.cards::-webkit-scrollbar{display:none}
+.cards.held{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
+.cards:focus-visible{outline:3px solid var(--signal);outline-offset:-3px;border-radius:var(--radius-md)}
+.card{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template:auto 1fr/8.5rem 1fr;gap:.75rem 1.4rem;padding:1.15rem 1.25rem 1rem}
+.card figure{grid-row:span 2}
+.card figure svg{width:100%;display:block}.card .mark{padding:18%;fill:currentColor}
+figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
+.hero .card p{font-size:.875rem;line-height:1.42;margin-top:.45rem;max-width:none}
+.hero .card .adds{color:var(--ink);font-weight:500}
+.card h2{margin-top:.4rem}
+.card .foot{grid-column:2;align-self:end;font-size:.85rem;gap:.5rem 1rem}
+.proof{display:flex;align-items:center;gap:.45rem;font-weight:550}.proof .icon{color:var(--signal)}
+.version{display:block;color:var(--muted);font-size:.8rem}
+.icon{width:.8rem;height:.8rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.explore{gap:.55rem;padding:0 1.3rem;background:var(--ink);color:var(--paper);border-radius:var(--radius-full);text-decoration:none;font-weight:550}
+.steps{display:flex;align-items:center;justify-content:center;border-top:1px solid var(--rule);height:45px}
+/* Its place is kept from the start, so nothing moves when the script arrives. */
+.steps[hidden]{display:flex;visibility:hidden}
+.steps button{appearance:none;border:0;background:none;color:var(--ink);height:44px;cursor:pointer;display:grid;place-items:center}
+.steps button:focus-visible{outline:3px solid var(--signal);outline-offset:-4px;border-radius:var(--radius-sm)}
+.step{width:52px}.step:first-child{margin-right:auto}.step:last-child{margin-left:auto}
+.step .icon{width:.9rem;height:.9rem}
+.step[aria-disabled=true]{color:var(--edge);cursor:default}
+.dot{width:30px}
+.dot:before{content:"";width:9px;height:9px;border-radius:9px;border:1.5px solid var(--edge);transition:width .35s,background-color .35s}
+.dot[aria-current]:before{width:22px;background:var(--signal);border-color:var(--signal)}
+.hush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.empty{grid-column:1;align-self:end}
 footer{--signal:#77e2c3;background:var(--black);color:var(--white);padding:3rem 0}
-.foot{font-size:.94rem}
-.foot svg{height:1.75rem}
-.foot span{color:var(--gray-200)}
+footer .foot{font-size:.94rem}
+.foot .brand svg{height:1.75rem}
+footer span{color:var(--gray-200)}
 @media(max-width:46rem){
 header{font-size:.8rem;gap:.3rem;padding:.75rem 0}
-.brand{gap:.5rem}.brand span{padding-left:.5rem}.brand svg{height:1rem}.jump{padding:0 .85rem}
+.brand{gap:.5rem}.brand span{padding-left:.5rem}.brand svg{height:1rem}
 .hero{--stage:min(108vw,34rem);grid-template-columns:1fr;gap:0;padding:1.6rem .4rem}
-.stage{inset:-4.25rem calc(50% - 50vw) -2rem}
-.still{right:calc(50% - var(--stage)/2);top:auto;bottom:7.5rem}
-figure{margin:calc(var(--stage)*.93) 3.4rem 0 0}
+/* The stage stands between the words and the cards and runs a little way behind both. */
+.stage{position:relative;inset:auto;grid-row:2;grid-column:1;height:calc(var(--stage)*.93 + 11rem);margin:-6rem calc(50% - 50vw) -5rem}
+.scene{-webkit-mask:linear-gradient(#0000,#000 6rem calc(100% - 5rem),#0000);mask:linear-gradient(#0000,#000 6rem calc(100% - 5rem),#0000)}
+.still{right:calc(50% - var(--stage)/2);top:calc(50% + .5rem - var(--stage)/2)}
 .hero>div:first-child{padding:0}
 .hero>div:first-child:before{inset:-3rem -4vw;-webkit-mask:linear-gradient(#0000,#000 3rem calc(100% - 3rem),#0000);mask:linear-gradient(#0000,#000 3rem calc(100% - 3rem),#0000)}
-.motion{right:.4rem;bottom:1.6rem;width:44px;padding:0;justify-content:center}
+.picker{grid-row:3}
+.motion{position:relative;inset:auto;grid-row:2;grid-column:1;align-self:end;justify-self:end;margin-bottom:.75rem;width:44px;padding:0;justify-content:center}
 .motion span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 h1{font-size:12.4vw;margin:.7rem 0}
-figure svg{width:5.5rem}
-figcaption{font-size:.8rem;max-width:8.5rem}
-section{padding:2rem .4rem}
-h2{font-size:1.85rem}.heading{gap:.4rem;padding-bottom:1rem}.heading small{font-size:.76rem}
-li{grid-template-columns:1fr;gap:.8rem;padding:1rem 0}
-.number{display:none}h3{font-size:1.65rem}
+.card{grid-template:auto auto 1fr/1fr;gap:.9rem;padding:1rem}
+.card figure{grid-row:auto;display:flex;align-items:center;gap:1rem}
+.card figure svg{width:6.4rem;flex:none}
+.card .foot{grid-column:1}
 footer{padding:1.5rem 0}
 }
-@media(max-width:23rem){header{font-size:.75rem}.jump{padding:0 .6rem}.brand{gap:.3rem}.brand span{padding-left:.3rem}}
+@media(max-width:23rem){header{font-size:.75rem}.brand{gap:.3rem}.brand span{padding-left:.3rem}}
 </style>
+<noscript><style>.cards{display:block;cursor:auto}.steps[hidden]{display:none}.card+.card{border-top:1px solid var(--rule)}@media(min-width:46.01rem){.still{top:max(3rem,24vw - var(--stage)/2)}}</style></noscript>
 </head>
 <body>
-<header><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo<span>$mark Math Foundry</span></a><a class="jump" href="#workshops">Workshops ↓</a></header>
+<header><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo<span>$mark Math Foundry</span></a>$label</header>
 <main>
 <div class="hero">
 <div><small>Mathematics in Lean 4</small>
 <h1>Math Foundry</h1>
-<p>At Huru, we’ve been playing with classic math problems alongside our AI agents. We’ve found some interesting results along the way. We check the proofs in Lean and share them here as they’re verified so you can build on them.</p></div>
-<figure>
-<svg viewBox="0 0 260 260" role="img" aria-labelledby="board-title board-desc">
-<title id="board-title">Eight queens</title>
-<desc id="board-desc">From left to right the queens occupy rows 1, 5, 8, 6, 3, 7, 2 and 4. Dashed lines mark the third queen’s diagonals.</desc>
-<defs><pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
-<path fill="var(--wash)" d="M0 0h32v32H0zM32 32h32v32H32z"/>
-<path fill="none" stroke="var(--rule)" d="M0 32H64M32 0V64M0 0H64V64H0Z"/>
-</pattern></defs>
-<g transform="translate(2 2)">
-<rect width="256" height="256" fill="url(#grid)" stroke="currentColor"/>
-<path d="M0 160L96 256M64 256L256 64" stroke="var(--signal)" stroke-width="1.8" stroke-dasharray="4 4"/>
-<g fill="currentColor">$discs</g>
-<circle cx="80" cy="240" r="13" stroke="var(--signal)" fill="none"/>
-</g></svg>
-<figcaption>Eight queens. No shared row, column or diagonal.</figcaption>
-</figure>
-<div class="stage" aria-hidden="true"><svg class="still" viewBox="0 0 1000 1000">$still</svg><canvas class="scene"></canvas></div>
+<p>At Huru, we’ve been playing with classic math problems alongside our AI agents. Some of what you’ll find here is long known, and some improves a known bound. We check the proofs in Lean and share them here as they’re verified so you can build on them.</p></div>
+$picker
+<div class="stage" aria-hidden="true">$stills<canvas class="scene"></canvas></div>
 <button class="motion" type="button" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="pause" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="play" d="M2 0l9 6-9 6z"/></svg><span>Pause motion</span></button>
 </div>
-<section id="workshops" aria-labelledby="list-title">
-<div class="heading"><h2 id="list-title">Workshops</h2><small>$label</small></div>
-$entries
-</section>
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div></footer>
 <script src="$script" defer fetchpriority="low"></script>
