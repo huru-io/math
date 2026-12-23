@@ -4,34 +4,30 @@
     {
       "id": "queens",
       "title": "N-Queens",
+      "kind": "Improved bound, draft paper",
+      "contribution": "Improves how many queens may already stand on a large board with a full solution still guaranteed: 11.23% of n. The previously published bound was n/60, about 1.67% of n (Glock, Munhá Correia and Sudakov, 2022).",
+      "caption": "Eight queens. No shared row, column or diagonal.",
       "status": "checked",
       "approved": true,
       "release": "v0.2.1",
       "lean": "v4.35.0",
-      "statement": "Queens.Joint206.board",
-      "module": "Queens/Bounds/Joint206/Board.lean",
       "commit": "4a2667d70e4019eecbe3176abad9c98985e7939c",
       "run": "51182386218",
-      "readings": {
-        "docs": "Docs",
-        "papers": "Papers",
-        "english-briefings": "English briefings"
-      },
-      "summary": "On every sufficiently large n × n board, you can complete any legal start with at most 11.23095% of n queens without moving the original queens. Lean checked the proof. The paper is a draft and has not been peer reviewed.",
-      "asset": "bounds.pdf"
+      "summary": "Someone places queens on an n × n board so that none attacks another. If n is large enough and they placed at most 11.23095% of n, you can add the rest without moving any. The proof gives no practical board size. The paper is a draft, not peer reviewed."
     },
     {
       "id": "triangles",
       "title": "Single-colour triangles",
+      "kind": "Known result, formalized",
+      "contribution": "A classic, known result (A. W. Goodman, 1959). What this project adds is a proof checked by Lean.",
+      "caption": "Six dots, every pair joined. Exactly two single-colour triangles.",
       "status": "checked",
       "approved": true,
       "release": "v0.1.0",
       "lean": "v4.35.0",
-      "statement": "Triangles.six_lower",
-      "module": "Triangles.lean",
       "commit": "4b9760e4df88a68dad161b59d0bb7f36d8a11b84",
       "run": "51206493404",
-      "summary": "Mark six dots on a circle and join each pair in red or blue. At least two triangles with corners at the dots have all three sides the same colour. To get exactly two, split the dots into two groups of three. Use red within each group and blue between groups."
+      "summary": "Join every pair of six dots in red or blue. At least two triangles then have all three sides the same colour. To get exactly two, split the dots into two groups of three. Use red within each group and blue between them."
     }
   ]
 }

@@ -1,14 +1,16 @@
 import json
 import re
 import unittest
+from itertools import combinations
 from html.parser import HTMLParser
 from unittest.mock import Mock
 
 from audit import SCRIPT, check_page, check_script
 from build import ROOT, SCENE, render, script_name
-from still import PLACEMENTS, draw
+from still import COLOURINGS, PLACEMENTS, SCENES, draw
 
 ACTS = json.loads(PLACEMENTS.read_text())
+CATALOG = json.loads((ROOT / "catalog.json").read_text())
 EMPTY = dict(version=1, components=[])
 
 
@@ -39,12 +41,59 @@ class PlacementTests(unittest.TestCase):
     def test_small_board_matches_the_diagram(self):
         small = next(act["rows"] for act in ACTS if len(act["rows"]) == 8)
         self.assertEqual([8 - r for r in small], [1, 5, 8, 6, 3, 7, 2, 4])
-        self.assertIn("rows 1, 5, 8, 6, 3, 7, 2 and 4", (ROOT / "site/page.html").read_text())
+        self.assertIn("rows 1, 5, 8, 6, 3, 7, 2 and 4", (ROOT / "site/cards/queens.svg").read_text())
+
+
+def single(colour):
+    """Triangles with three sides in one colour, counted straight from the definition."""
+    return [t for t in combinations(range(6), 3) if len({colour[pair] for pair in combinations(t, 2)}) == 1]
+
+
+class ColouringTests(unittest.TestCase):
+    def test_drawn_colourings_have_exactly_two(self):
+        acts = json.loads(COLOURINGS.read_text())
+        self.assertEqual(len({str(sorted(map(tuple, act["edges"]))) for act in acts}), len(acts))
+        for act in acts:
+            colour = {tuple(sorted(edge[:2])): edge[2] for edge in act["edges"]}
+            self.assertEqual(len(act["edges"]), 15)
+            self.assertEqual(sorted(colour), list(combinations(range(6), 2)))
+            self.assertEqual(set(colour.values()), {"red", "blue"})
+            found = single(colour)
+            self.assertEqual(len(found), 2, found)
+            self.assertEqual({colour[t[:2]] for t in found}, {"red"})
+            self.assertEqual(sorted(found[0] + found[1]), list(range(6)))
+
+    def test_two_is_the_fewest(self):
+        pairs = list(combinations(range(6), 2))
+        bit = {pair: 1 << i for i, pair in enumerate(pairs)}
+        masks = [sum(bit[pair] for pair in combinations(t, 2)) for t in combinations(range(6), 3)]
+        self.assertEqual(min(sum(c & m in (0, m) for m in masks) for c in range(1 << 15)), 2)
+
+    def test_card_figure_shows_the_same(self):
+        """Read the lines back from the drawing on the card."""
+        text = (ROOT / "site/cards/triangles.svg").read_text()
+        dots = [tuple(m) for m in re.findall(r'<circle cx="(\d+)" cy="(\d+)" r="11"/>', text)]
+        self.assertEqual(len(set(dots)), 6)
+        colour = {}
+        for name in ("red", "blue"):
+            group = re.search(rf'<g stroke="var\(--{name}\)".*?</g>', text, re.S).group(0)
+            for x1, y1, x2, y2 in re.findall(r'<line x1="(\d+)" y1="(\d+)" x2="(\d+)" y2="(\d+)"/>', group):
+                pair = tuple(sorted((dots.index((x1, y1)), dots.index((x2, y2)))))
+                self.assertNotIn(pair, colour)
+                colour[pair] = name
+        self.assertEqual(len(colour), 15)
+        self.assertEqual(len(single(colour)), 2)
+
+    def test_scene_draws_this_data(self):
+        source = (SCENES / "triangles.js").read_text()
+        self.assertIn("import colourings from './triangles.json'", source)
+        self.assertEqual(draw("triangles").count('class="red"'), 6 * 4)
+        self.assertEqual(draw("triangles").count('class="blue"'), 9 * 4)
 
 
 class SceneTests(unittest.TestCase):
     def setUp(self):
-        self.page = render(EMPTY, verify=Mock())
+        self.page = render(CATALOG, verify=Mock())
 
     def test_header(self):
         self.assertEqual(policy(), {
@@ -59,11 +108,11 @@ class SceneTests(unittest.TestCase):
         served = re.search(r'location ~ "([^"]+)"', (ROOT / "site/default.conf").read_text()).group(1)
         self.assertRegex("/" + name, served)
         self.assertNotRegex("/scene.js", served)
-        check_page(self.page.encode(), set(), name)
+        check_page(self.page.encode(), {"queens", "triangles"}, name)
         for bad in (self.page, self.page.replace(name, "scene.js"), self.page + "<script>x</script>",
                     self.page + f'<script src="{name}" defer fetchpriority="low"></script>'):
             with self.assertRaises(ValueError):
-                check_page(bad.encode(), set(), None if bad is self.page else name)
+                check_page(bad.encode(), {"queens", "triangles"}, None if bad is self.page else name)
 
     def test_script(self):
         data = SCENE.read_bytes()
@@ -79,16 +128,35 @@ class SceneTests(unittest.TestCase):
         """Everything a reader needs is in the page before the script runs."""
         without = SCRIPT.sub(b"", self.page.encode()).decode()
         self.assertIn("Eight queens. No shared row, column or diagonal.", without)
+        self.assertIn("Six dots, every pair joined. Exactly two single-colour triangles.", without)
+        self.assertEqual(without.count('class="explore"'), 2)
+        self.assertIn("<noscript><style>.cards{display:block", without)  # one card below the other
+        self.assertIn('<div class="steps" hidden>', without)
         stage = re.search(r'<div class="stage" aria-hidden="true">(.*?)</div>', without, re.S).group(1)
         self.assertGreater(stage.count("<path"), 150)
+        self.assertEqual(re.findall(r'<svg class="([^"]+)" data-workshop="(\w+)"', stage), [("still on", "queens"), ("still", "triangles")])
         self.assertRegex(stage, r'<canvas class="scene"></canvas>$')
         self.assertRegex(without, r'<button class="motion" type="button" hidden>')
-        self.assertIn(".live .still{opacity:0}", without)
+        self.assertIn(".live .still.on{opacity:0}", without)
         HTMLParser().feed(without)
-        self.assertNotIn("nan", draw())
+        for name in ("queens", "triangles", "another"):
+            self.assertNotIn("nan", draw(name))
+
+    def test_a_workshop_needs_no_scene(self):
+        """An entry without a scene, figure or drawing of its own still gets all three."""
+        row = dict(CATALOG["components"][0], id="another", title="Another")
+        page = render(dict(version=1, components=[row]), verify=Mock())
+        self.assertIn('<svg class="still on" data-workshop="another"', page)
+        self.assertIn('<svg class="mark" aria-hidden="true"', page)
+        main = (ROOT / "site/scene/main.js").read_text()
+        self.assertIn("Object.hasOwn(scenes, ids[i]) ? scenes[ids[i]] : plain", main)
+        render(EMPTY, verify=Mock())
 
     def test_motion_is_optional(self):
         source = (ROOT / "site/scene/main.js").read_text()
+        cards = (ROOT / "site/scene/cards.js").read_text()
+        self.assertIn("behavior: calm.matches ? 'instant' : 'smooth'", cards)
+        self.assertNotIn("setInterval", cards + source)  # cards move only when the reader moves them
         for needed in ("prefers-reduced-motion: reduce", "visibilitychange", "IntersectionObserver",
                        "webglcontextlost", "Math.min(devicePixelRatio || 1, 2)"):
             self.assertIn(needed, source)

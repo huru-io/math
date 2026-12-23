@@ -50,23 +50,19 @@ Keep author-approved names and ordering in CFF 1.2.0 with title, message, type s
 The site reads catalog.json at build time. Version 1 has a components array. The following draft illustrates its minimum fields.
 
 ```json
-{"version":1,"components":[{"id":"queens","title":"N-Queens","summary":"Can n queens share an n × n board without attacking?","status":"draft","approved":false}]}
+{"version":1,"components":[{"id":"queens","title":"N-Queens","kind":"Known result","contribution":"Collects known solutions.","summary":"Can n queens share an n × n board without attacking?","status":"draft","approved":false}]}
 ```
 
-Use a stable lowercase repository slug as id and plain text for title and summary. A checked entry changes status to checked and adds these required strings.
+Use a stable lowercase repository slug as id and plain text for the rest. `kind` names the kind of result in a few words, such as “Known result, formalized”. `contribution` says in one or two plain sentences what is presented or achieved, with the source of an earlier result. Both are required, and the build fails without them. `caption` is optional and describes the figure on the card. A coming-soon entry has only `id`, `title`, `question`, `status`, `approved` and an optional `caption`. A checked entry changes status to checked and adds these required strings.
 
 | Field | Meaning |
 | --- | --- |
 | commit | Full lowercase 40-digit source SHA |
 | release | Tag under `refs/tags/` resolving to that SHA |
 | lean | Exact v4.x.y release from lean-toolchain |
-| statement | Fully qualified Lean declaration |
-| module | Repository-relative .lean file containing the declaration |
 | run | Decimal run ID for the component’s Lean CI workflow at that commit |
 
-A checked entry may include a nonempty `readings` object such as `{"guide":"Guide","examples":"Examples"}`. Keys are unique README heading fragments made of lowercase ASCII letters and digits with single hyphens between words. Values are plain-text labels in display order. The builder checks anonymous access to the pinned README once. Verify each fragment against the rendered headings during review. Omit this field for workshops without readings.
-
-Version 1 features one representative theorem per component. Use the summary to state its exact scope. Derive the base URL from https://github.com/huru-io/ and id. Append /blob/{commit}/{module}, /blob/{commit}/CITATION.cff and /actions/runs/{run} for evidence links. Escape all rendered text.
+Version 1 features one representative result per component. Use the summary to state its exact scope. The card links to `https://github.com/huru-io/{id}` and nowhere else, so the README must lead to the statement, any paper, the checks and the citation. The commit, release and run are not shown as links. `scripts/check_release.py` compares them with GitHub before a release. Escape all rendered text.
 
 ### Selecting and checking a run
 

@@ -42,7 +42,7 @@ class ReleaseTests(unittest.TestCase):
                 check(row, Mock(side_effect=[stale, build]))
 
     def test_draft_stays_offline(self):
-        draft = dict(id="secret", title="Draft", summary="Hidden", status="draft", approved=False)
+        draft = dict(id="secret", title="Draft", summary="Hidden", kind="Known result", contribution="A proof", status="draft", approved=False)
         with patch("check_release.check") as probe:
             main(dict(version=1, components=[draft]))
             probe.assert_not_called()

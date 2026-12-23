@@ -1,16 +1,17 @@
-"""Draw the still torus: the scene's first frame as SVG, for readers without scripts or WebGL."""
+"""Draw each scene's first frame as SVG, for readers without scripts or WebGL."""
 import json
 from functools import cache
-from math import atan2, cos, pi, sin, sqrt
+from math import acos, atan2, cos, pi, sin, sqrt
 from pathlib import Path
 
-PLACEMENTS = Path(__file__).resolve().parents[1] / "site/scene/placements.json"
+SCENES = Path(__file__).resolve().parents[1] / "site/scene/scenes"
+PLACEMENTS, COLOURINGS = SCENES / "queens.json", SCENES / "triangles.json"
 FOCAL, DISTANCE = 11 / 3.5, 11  # shared with site/scene/main.js
 OUTER = sqrt(2) + 1
 
 
 def torus(a, b):
-    """Board coordinates in [0, 1) to the stereographic Clifford torus, turned as in main.js."""
+    """Board coordinates in [0, 1) to the stereographic Clifford torus, turned as in queens.js."""
     u, v = 2 * pi * (a - .5), 2 * pi * (b - .5)
     tube = 2 * atan2(OUTER * sin(v / 2), cos(v / 2))
     ring = sqrt(2) + cos(tube)
@@ -56,8 +57,7 @@ def queen(a, b, n):
             f'<circle class="q r" cx="{tip[0]:.0f}" cy="{tip[1]:.0f}" r="{.26 * scale:.0f}"/>')
 
 
-@cache
-def draw():
+def queens():
     rows = json.loads(PLACEMENTS.read_text())[0]["rows"]
     n = len(rows)
     shapes = []
@@ -91,5 +91,78 @@ def draw():
     return "".join(markup for _, markup in shapes)
 
 
+def turn(point, x, y, z):
+    """Euler angles in the order XYZ, as three.js applies them."""
+    a, b, c = point
+    a, b = a * cos(z) - b * sin(z), a * sin(z) + b * cos(z)
+    a, c = a * cos(y) + c * sin(y), c * cos(y) - a * sin(y)
+    return a, b * cos(x) - c * sin(x), b * sin(x) + c * cos(x)
+
+
+def single(edges):
+    """Every triple of dots whose three edges share a colour."""
+    colour = {frozenset(edge[:2]): edge[2] for edge in edges}
+    return [(a, b, c) for a in range(6) for b in range(a) for c in range(b)
+            if len({colour[frozenset(pair)] for pair in ((a, b), (b, c), (a, c))}) == 1]
+
+
+def triangles():
+    """The two red triangles linked in space, with constants and angles from triangles.js."""
+    edges = json.loads(COLOURINGS.read_text())[0]["edges"]
+    ring, apart, bend, spin = 2.45, .95, .25, 2 * pi * .1036
+    nodes = {}
+    for k, group in enumerate(sorted(sorted(g) for g in single(edges))):
+        for i, dot in enumerate(group):
+            x, y = ring * cos(spin + 2 * pi * i / 3), ring * sin(spin + 2 * pi * i / 3)
+            nodes[dot] = (apart + x, 0, y) if k else (x - apart, y, 0)
+
+    def place(p):
+        x, y, z = turn(turn(p, .137, -.188, 0), .80, -.28, .62)
+        return x, y, z - 2
+
+    def rod(p, q, t):
+        lifted = []
+        for point in (p, q):
+            x = [i * bend for i in point]
+            s = sum(i * i for i in x)
+            lifted.append([2 * i / (s + 1) for i in x] + [(s - 1) / (s + 1)])
+        w = acos(sum(i * j for i, j in zip(*lifted)))
+        x = [(sin((1 - t) * w) * i + sin(t * w) * j) / sin(w) for i, j in zip(*lifted)]
+        return place([i / (1 - x[3]) / bend for i in x[:3]])
+
+    shapes, parts = [], 12
+    for k, group in enumerate(sorted(sorted(g) for g in single(edges))):
+        outline = [rod(nodes[group[i]], nodes[group[(i + 1) % 3]], j / 8) for i in range(3) for j in range(8)]
+        shapes.append((-9, f'<path class="pane{" lit" if k else ""}" d="{path(map(flat, outline))}Z"/>'))
+    for a, b, colour in edges:
+        curve = [rod(nodes[a], nodes[b], j / parts) for j in range(parts + 1)]
+        for i in range(0, parts, 3):
+            shapes.append((curve[i + 1][2], f'<path class="{colour}" d="{path(map(flat, curve[i:i + 4]))}"/>'))
+    for point in map(place, nodes.values()):
+        x, y = flat(point)
+        shapes.append((point[2] + .9, f'<circle class="q" cx="{x:.0f}" cy="{y:.0f}" r="{.25 * 500 * FOCAL / (DISTANCE - point[2]):.0f}"/>'))
+    shapes.sort(key=lambda shape: shape[0])
+    return "".join(markup for _, markup in shapes)
+
+
+def plain():
+    """Beads on a torus, for a workshop without a scene of its own."""
+    shapes = []
+    for i in range(20):
+        for j in range(20):
+            a, b = pi * i / 10, pi * j / 10
+            r = sqrt(2) - cos(b)
+            point = turn([1.05 * cos(a) / r, 1.05 * sin(a) / r, 1.05 * sin(b) / r], -.85, .3, 0)
+            x, y = flat(point)
+            shapes.append((point[2], f'<circle class="q" cx="{x:.0f}" cy="{y:.0f}" r="{(.045 + .025 / r) * 500 * FOCAL / (DISTANCE - point[2]):.0f}"/>'))
+    shapes.sort(key=lambda shape: shape[0])
+    return "".join(markup for _, markup in shapes)
+
+
+@cache
+def draw(workshop):
+    return {"queens": queens, "triangles": triangles}.get(workshop, plain)()
+
+
 if __name__ == "__main__":
-    print(draw())
+    print(draw("queens"))

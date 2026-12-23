@@ -38,13 +38,60 @@ src:url(data:font/woff2;base64,{data}) format('woff2')}}""")
 
 def public(url):
     with urlopen(url, timeout=10) as response:
-        destination_ok = response.url == url
-        if "/releases/download/" in url and url.endswith(".pdf"):
-            destination_ok |= response.url.startswith("https://release-assets.githubusercontent.com/")
-            if response.read(5) != b"%PDF-":
-                raise ValueError("expected a release PDF")
-        if response.getcode() != 200 or not destination_ok:
+        if response.getcode() != 200 or response.url != url:
             raise ValueError("destination unavailable anonymously")
+
+
+def sigma():
+    icon = (ROOT / "docs/marks/sigma.svg").read_text()
+    return icon.split("<style>")[0] + icon.split("</style>")[1]
+
+
+def figure(slug):
+    """The workshop's drawing from site/cards, or the mark when it has none."""
+    path = ROOT / f"site/cards/{slug}.svg"
+    return path.read_text(encoding="utf8").strip() if path.exists() else sigma().replace("<svg ", '<svg class="mark" aria-hidden="true" ')
+
+
+def icon(path):
+    return f'<svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{path}"/></svg>'
+
+
+TICK, OUT = icon("M1.5 6.5l3 3 6-7"), icon("M3 9l6-6M4 3h5v5")
+
+
+def card(row):
+    """Everything the page says about a workshop, with one link: to its repository."""
+    slug, title = row["id"], escape(row["title"])
+    if row["status"] == "coming-soon":
+        kind, body, foot = "Coming soon", f'<p class="adds">{escape(row["question"])}</p>', ""
+    else:
+        kind = escape(row["kind"])
+        body = f'<p class="adds">{escape(row["contribution"])}</p><p>{escape(row["summary"])}</p>'
+        proof = "Draft"
+        if row["status"] == "checked":
+            proof = (f'<span class="proof">{TICK}Lean checked the proof<span class="hush">. This does not mean that the result is new '
+                     f'or peer reviewed.</span></span><span class="version">{row["release"]} · Lean {row["lean"]}</span>')
+        foot = (f'<div class="foot"><div>{proof}</div><a class="explore" href="https://github.com/huru-io/{slug}" target="_blank" '
+                f'rel="noopener noreferrer">Explore<span class="hush"> {title} on GitHub, opens in a new tab</span>{OUT}</a></div>')
+    caption = f'<figcaption>{escape(row["caption"])}</figcaption>' if "caption" in row else ""
+    return (f'<li class="card" id="workshop-{slug}" data-workshop="{slug}" data-title="{title}">'
+            f'<figure>{figure(slug)}{caption}</figure>'
+            f'<div class="words"><small>{kind}</small><h2>{title}</h2>{body}</div>{foot}</li>')
+
+
+def picker(rows):
+    if not rows:
+        return '<p class="empty">No published workshops yet.</p>'
+    steps = ""
+    if len(rows) > 1:
+        dots = "".join(f'<button class="dot" type="button" aria-label="Card {i} of {len(rows)}: {escape(row["title"])}"></button>'
+                       for i, row in enumerate(rows, 1))
+        steps = (f'<div class="steps" hidden><button class="step" type="button" aria-label="Previous card">{icon("M8 1L3 6l5 5")}</button>'
+                 f'{dots}<button class="step" type="button" aria-label="Next card">{icon("M4 1l5 5-5 5")}</button></div>'
+                 '<span class="hush said" role="status"></span>')
+    return ('<div class="picker" role="group" aria-label="Workshops"><ul class="cards" tabindex="0" aria-label="Workshop cards">'
+            + "\n".join(map(card, rows)) + f'</ul>{steps}</div>')
 
 
 def render(doc, private=False, verify=public):
@@ -57,57 +104,18 @@ def render(doc, private=False, verify=public):
             if error.code != 404 or error.url != SITE_SOURCE:
                 raise
             source_link = ""
-    items = []
-    for row in sorted(doc["components"], key=lambda r: r["title"].casefold()):
-        if row["status"] == "coming-soon":
-            items.append(f'''<li><span class="number">{len(items)+1:02}</span>
-<div><h3>{escape(row["title"])}</h3><p>{escape(row["question"])}</p></div><small>COMING SOON</small></li>''')
-            continue
-        if not private and not row["approved"]:
-            continue
-        slug = row["id"]
-        repo = f"https://github.com/huru-io/{slug}"
-        detail = ""
-        status = "Draft"
-        if not private:
-            verify(repo)
-        if row["status"] == "checked":
-            status = "Checked"
-            source = f'{repo}/blob/{row["commit"]}'
-            links = [(f'{source}/{row["module"]}', row["statement"]),
-                     (f'{repo}/actions/runs/{row["run"]}', 'Build'),
-                     (f'{source}/CITATION.cff', 'Citation'),
-                     (f'{repo}/tree/{row["release"]}', row['release'])]
-            if "asset" in row:
-                links.append((f'{repo}/releases/download/{row["release"]}/{row["asset"]}', 'Paper (PDF)'))
-            if "readings" in row:
-                readme = f"{source}/README.md"
-                if not private:
-                    verify(readme)
-                links.extend((f"{readme}#{anchor}", title)
-                             for anchor, title in row["readings"].items())
-            if not private:
-                for url, _ in links:
-                    if "#" in url:
-                        continue
-                    verify(url)
-            detail = '<div class="links">' + ''.join(
-                f'<a href="{url}">{escape(text)}</a>' for url, text in links
-            ) + f'</div><code>Lean {row["lean"]}</code>'
-        items.append(f'''<li id="workshop-{slug}">
-<span class="number">{len(items)+1:02}</span>
-<div><h3><a href="{repo}">{escape(row["title"])} ↗</a></h3>
-<p>{escape(row["summary"])}</p>{detail}</div><small>{status}</small></li>''')
-    entries = '<ol>' + ''.join(items) + '</ol>' if items else (
-        '<p class="empty">No published workshops yet.</p>')
-    discs = ''.join(f'<circle cx="{32*i+16}" cy="{32*r-16}" r="9"/>'
-                    for i, r in enumerate([1, 5, 8, 6, 3, 7, 2, 4]))
-    icon = (ROOT / "docs/marks/sigma.svg").read_text()
-    mark = icon.split("<style>")[0] + icon.split("</style>")[1]
+    rows = [row for row in sorted(doc["components"], key=lambda r: r["title"].casefold())
+            if private or row["approved"] or row["status"] == "coming-soon"]
+    if not private:
+        for row in rows:
+            if row["status"] != "coming-soon":
+                verify(f"https://github.com/huru-io/{row['id']}")
+    drawings = "".join(f'<svg class="still{"" if i else " on"}" data-workshop="{slug}" viewBox="0 0 1000 1000">{draw(slug)}</svg>'
+                       for i, slug in enumerate([row["id"] for row in rows] or [""]))
     return Template((ROOT / "site/page.html").read_text(encoding="utf8")).substitute(
-        source_link=source_link, mark=mark, favicon=b64encode(icon.encode()).decode(),
+        source_link=source_link, mark=sigma(), favicon=b64encode((ROOT / "docs/marks/sigma.svg").read_bytes()).decode(),
         fonts=fonts(), logo=(BRAND / "huru.svg").read_text().replace("#fff", "currentColor"),
-        discs=discs, still=draw(), script=script_name(SCENE.read_bytes()), entries=entries, label="Private preview" if private else "Public index")
+        picker=picker(rows), stills=drawings, script=script_name(SCENE.read_bytes()), label="<small>Private preview</small>" if private else "")
 
 
 if __name__ == "__main__":
