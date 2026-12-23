@@ -89,7 +89,12 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 footer{--signal:#77e2c3;background:var(--black);color:var(--white);padding:3rem 0}
 footer .foot{font-size:.94rem}
 .foot .brand svg{height:1.75rem}
-footer span{color:var(--gray-200)}
+footer span,.elsewhere{color:var(--gray-200)}
+footer .elsewhere{margin-top:1.25rem;padding-top:.5rem;border-top:1px solid #fff3;font-size:.875rem}
+.elsewhere a{position:relative;display:inline;color:var(--white);text-decoration:underline}
+.elsewhere a:focus-visible{outline-width:2px;outline-offset:2px}
+/* Taller than its line for fingers, without spreading the text. */
+.elsewhere a:before{content:"";position:absolute;inset:-.9rem 0}
 @media(max-width:46rem){
 header{font-size:.8rem;gap:.3rem;padding:.75rem 0}
 .brand{gap:.5rem}.brand span{padding-left:.5rem}.brand svg{height:1rem}
@@ -126,7 +131,8 @@ $picker
 <button class="motion" type="button" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="pause" d="M2 1h3v10H2zM7 1h3v10H7z"/><path class="play" d="M2 0l9 6-9 6z"/></svg><span>Pause motion</span></button>
 </div>
 </main>
-<footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div></footer>
+<footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
+<div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>
 </html>

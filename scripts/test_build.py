@@ -34,6 +34,12 @@ class PreviewTests(unittest.TestCase):
         with self.assertRaises(HTTPError):
             render(catalog(), verify=Mock(side_effect=HTTPError(SITE_SOURCE, 500, "", {}, None)))
 
+    def test_elsewhere_names_palomar_once_as_independent(self):
+        page = render(catalog(), verify=Mock())
+        self.assertEqual(page.count("Palomar"), 1)
+        line = page.split('<div class="foot elsewhere">')[1].split("</div>")[0]
+        self.assertIn('<a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry', line)
+
     def test_private(self):
         page = render(catalog(DRAFT, CHECKED), private=True, verify=self.fail)
         self.assertIn("Private preview", page)

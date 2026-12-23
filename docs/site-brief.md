@@ -20,7 +20,7 @@ Reserve “Lean checked the proof” for a named statement with a successful bui
 
 ## Layout and accessibility
 
-Inter Tight headings, Inter body text and monospace identifiers use the system color preference. The layout stacks on narrow screens. Links have a visible keyboard focus ring and at least 44 pixels of target height. The footer links to the site source when available anonymously.
+Inter Tight headings, Inter body text and monospace identifiers use the system color preference. The layout stacks on narrow screens. Links have a visible keyboard focus ring and at least 44 pixels of target height. The footer links to the site source when available anonymously. Below it, “Elsewhere” names Palomar, an independent public registry, with one plain link and no logo. It implies no registration, endorsement or partnership.
 
 Cards never move by themselves. They work by swipe, drag, buttons and arrow keys, and each keeps its text on a solid panel.
 
