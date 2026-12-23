@@ -1,0 +1,87 @@
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+import zlib
+
+ROOT = Path(__file__).resolve().parents[1]
+NAME = b"Example Research Group"
+
+
+class LeakGateTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.repo = Path(folder.name)
+        self.git("init", "-q")
+        (self.repo / ".leak-denylist").write_text("")
+        self.commit("Initial rules")
+
+    def git(self, *args):
+        subprocess.run(["git", "-c", "user.name=Tester", "-c",
+                        "user.email=test@example.org", *args], cwd=self.repo, check=True)
+
+    def commit(self, message="Update"):
+        self.git("add", ".")
+        self.git("commit", "-qm", message, "--allow-empty")
+
+    def check_gate(self, location, pattern=NAME):
+        env = dict(os.environ, PRIVATE_DENYLIST=pattern.decode())
+        result = subprocess.run([sys.executable, ROOT / ".github/leak_gate.py"],
+                                cwd=self.repo, env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, int(bool(location)), result.stderr + result.stdout)
+        if location:
+            self.assertIn(location, result.stdout)
+            self.assertIn("private pattern #1", result.stdout)
+            self.assertNotIn(pattern.decode(), result.stdout)
+
+    def test_text(self):
+        (self.repo / "notes.txt").write_bytes(NAME)
+        self.commit()
+        self.check_gate("notes.txt:")
+
+    def test_deleted_text(self):
+        path = self.repo / "old.txt"
+        path.write_bytes(NAME)
+        self.commit()
+        path.unlink()
+        self.commit()
+        self.check_gate("history(blob ")
+
+    def test_message(self):
+        self.commit(NAME.decode())
+        self.check_gate("history(messages)")
+
+    def test_deleted_exif(self):
+        # Little-endian TIFF with a single Artist entry pointing past the IFD.
+        artist = NAME + b"\0"
+        exif = (b"Exif\0\0II*\0\x08\0\0\0\x01\0" +
+                struct.pack("<HHIII", 315, 2, len(artist), 26, 0) + artist)
+        jpeg = (ROOT / "docs/screens/queens-dark-1440.jpg").read_bytes()
+        path = self.repo / "photo.jpg"
+        path.write_bytes(jpeg[:2] + b"\xff\xe1" + struct.pack(">H", len(exif) + 2) + exif + jpeg[2:])
+        self.commit()
+        path.unlink()
+        self.commit()
+        self.check_gate("history(blob ")
+
+    def test_png_text(self):
+        png = (ROOT / "docs/marks/options.png").read_bytes()
+        data = b"Author\0" + NAME
+        chunk = b"tEXt" + data
+        (self.repo / "image.png").write_bytes(
+            png[:-12] + struct.pack(">I", len(data)) + chunk +
+            struct.pack(">I", zlib.crc32(chunk)) + png[-12:])
+        self.commit()
+        self.check_gate("image.png:")
+
+    def test_short_binary_noise_and_short_text(self):
+        (self.repo / "sample").write_bytes(b"\0\xffxyz\x80")
+        self.commit()
+        self.check_gate(None, b"xyz")
+        (self.repo / "sample").write_bytes(b"xyz")
+        self.commit()
+        self.check_gate("history(blob ", b"xyz")
