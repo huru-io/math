@@ -36,3 +36,9 @@ cd site/scene && npm ci --ignore-scripts && npm run build
 ## Brand assets
 
 The supplied Huru SVG inherits the page foreground when embedded. The only accent is green. Freshly cast queens and lines glow orange, then cool. Inter and Inter Tight use the Latin variable weight WOFF2 files from [Fontsource](https://github.com/fontsource/font-files/tree/29493df0bcd8724c4f566895fcd357dfb4b55044/fonts/variable) under the SIL Open Font License. The generator embeds both fonts and licenses in the page. Review the [screens and mark options](docs/screens/README.md) separately from the public build.
+
+## License
+
+The original Math Foundry site code is licensed under the [Apache License 2.0](LICENSE). The Huru name and logo are excluded from this license.
+
+The [NOTICE](NOTICE) lists the third-party terms. Keep the MIT notice with three.js and the SIL Open Font License with each font. The nginx image uses separately licensed software. Preserve its notices and check the source distribution requirements of its packages when redistributing the image.
