@@ -41,6 +41,8 @@ Treat warnings in package sources as errors in the Lake configuration. The smoke
 
 ## Citation and releases
 
+Before publication, an independent reviewer must test the exact version and scan it for leaks, reusing results only for files proven byte-identical. Check the public result afterwards.
+
 Keep author-approved names and ordering in CFF 1.2.0 with title, message, type software, repository-code, version and date-released. Validate against the CFF schema before tagging. Include a copyable citation in the README with authors, title, version, year and immutable source link. Preserve contributors and third-party notices. Confirm redistribution rights and license before publication. Tag reviewed releases as vMAJOR.MINOR.PATCH. Breaking statement or import changes increment MAJOR.
 
 ## Catalog exchange

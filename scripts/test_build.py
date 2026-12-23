@@ -42,8 +42,11 @@ class PreviewTests(unittest.TestCase):
     def test_links(self):
         check = Mock()
         page = render(catalog(DRAFT, CHECKED), verify=check)
-        self.assertEqual(check.call_count, 5)
+        self.assertEqual(check.call_count, 6)
         self.assertNotIn("secret", page)
+        tag = "https://github.com/huru-io/sample/tree/v1.0.0"
+        check.assert_any_call(tag)
+        self.assertIn(f'href="{tag}">v1.0.0</a>', page)
         self.assertIn("x &lt; y", page)
         for call in check.call_args_list:
             self.assertIn(f'href="{call.args[0]}"', page)
@@ -94,14 +97,14 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(page, render(catalog(alpha, beta), verify=Mock()))
         self.assertEqual(page.count('id="workshop-'), 2)
         self.assertIn('README.md#guide">A &amp; B</a>', page)
-        self.assertEqual(check.call_count, 11)
+        self.assertEqual(check.call_count, 13)
         for row in (alpha, beta):
             card = page.split(f'id="workshop-{row["id"]}"')[1].split('</li>')[0]
             repo = f'https://github.com/huru-io/{row["id"]}'
             base = f'{repo}/blob/{row["commit"]}'
             check.assert_any_call(base + "/README.md")
             urls = [repo, f'{base}/{row["module"]}', f'{repo}/actions/runs/{row["run"]}',
-                    base + '/CITATION.cff']
+                    base + '/CITATION.cff', f'{repo}/tree/{row["release"]}']
             urls.extend(f'{base}/README.md#{key}' for key in row["readings"])
             self.assertEqual(card.count('href='), len(urls))
             for url in urls:
