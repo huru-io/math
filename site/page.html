@@ -12,7 +12,7 @@
 $fonts
 :root{color-scheme:light dark;--white:#fff;--black:#0a0a0a;--dark:#121212;--gray-100:#ebebeb;--gray-200:#a8a8a8;--gray-300:#757575;--gray-400:#4d4d4d;
 --radius-sm:12px;--radius-md:16px;--radius-lg:20px;--radius-xl:40px;--radius-full:50px;
---veil:62%;--glass:blur(14px) saturate(1.3);--paper:var(--white);--ink:var(--black);--muted:var(--gray-400);--panel:var(--gray-100);--wash:#0000000d;--rule:#0002;--signal:#006b56;--tile-a:#dfe2e1;--tile-b:#b9bfbd;--groove:#8b9491;--queen:#16201d;--edge:#757575;--red:#c22a1c;--blue:#2458c9}
+--veil:70%;--glass:blur(14px) saturate(1.3);--paper:var(--white);--ink:var(--black);--muted:var(--gray-400);--panel:var(--gray-100);--wash:#0000000d;--rule:#0002;--signal:#006b56;--tile-a:#dfe2e1;--tile-b:#b9bfbd;--groove:#8b9491;--queen:#16201d;--edge:#757575;--red:#c22a1c;--blue:#2458c9}
 @media(prefers-color-scheme:dark){:root{--veil:68%;--glass:blur(14px) brightness(.55);--paper:var(--dark);--ink:var(--white);--muted:var(--gray-200);--panel:#242424;--rule:#fff3;--wash:#ffffff0b;--signal:#77e2c3;--tile-a:#191c1c;--tile-b:#262b2a;--groove:#3d4644;--queen:#dfe7e4;--edge:#8a8a8a;--red:#ff5a45;--blue:#6f9dff}}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:1rem/1.5 Inter,sans-serif;letter-spacing:-.025em;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
@@ -55,7 +55,8 @@ small,figcaption{font-size:.875rem;color:var(--muted)}
 .hero small{font-weight:550;display:flex;align-items:center;gap:.6rem}
 .hero small:before{content:"";width:.55rem;height:.55rem;background:var(--signal);border-radius:50%}
 /* The cards scroll and snap by themselves. The script adds arrows, dots, dragging and the scene behind. */
-.picker{grid-column:1;align-self:end;justify-self:start;width:min(100%,40rem);background:var(--paper);background:color-mix(in srgb,var(--paper) var(--veil),transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid var(--rule);border-radius:var(--radius-md);overflow:hidden}
+.picker{grid-column:1;align-self:end;justify-self:start;width:min(100%,40rem);background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius-md);overflow:hidden}
+@supports(color:color-mix(in srgb,red,blue)){.picker{background:color-mix(in srgb,var(--paper) var(--veil),transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}}
 .cards{position:relative;list-style:none;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
 .cards::-webkit-scrollbar{display:none}
 .cards.held{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
