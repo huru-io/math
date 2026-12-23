@@ -19,7 +19,7 @@ Before promoting a release, run `scripts/check_release.py` with Python 3 to reso
 
 On pull requests and main pushes, Website runs the Python tests. To build the default page and audit the Linux amd64 image locally, run `RUNNER_TEMP=$(mktemp -d) sh site/build-image.sh` on a Docker host and attach the command and full output to the pull request. The build context contains only the generated index, the scene script and static server configuration. The audit pins the reviewed Dockerfile and server configuration by digest. Review both before updating those hashes. It compares exported files with the pinned nginx base, checks runtime settings, scans new and changed files for private markers and probes the read-only container on port 8080.
 
-Publishing is disabled pending a separate trusted runner. Once enabled, publishing requires owner approval and a manual Website run on main. The job pushes the audited local image as `ghcr.io/huru-io/math-web:sha-<commit>` and checks it again by digest. The workflow performs no deployment. Review the generated page manually for sensitive content that pattern checks could miss.
+To publish the site image, run the Website workflow manually on `main` with `publish` enabled. The publish job waits for owner approval. The job pushes the audited local image as `ghcr.io/huru-io/math-web:sha-<commit>` and checks it again by digest. The workflow performs no deployment. Review the generated page manually for sensitive content that pattern checks could miss.
 
 ## The scene
 
