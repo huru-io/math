@@ -85,3 +85,25 @@ class LeakGateTests(unittest.TestCase):
         (self.repo / "sample").write_bytes(b"xyz")
         self.commit()
         self.check_gate("history(blob ", b"xyz")
+
+    def test_current_path(self):
+        folder = self.repo / NAME.decode()
+        folder.mkdir()
+        (folder / "notes.txt").write_bytes(b"First line\n" + NAME)
+        self.commit()
+        # .leak-denylist is file 1. Both the path and the contents match.
+        self.check_gate("::error::path of file 2:1:")
+        self.check_gate("::error::file 2:2:")
+
+    def test_text_only_in_merge(self):
+        self.git("switch", "-qc", "side")
+        self.commit("Side")
+        self.git("switch", "-q", "-")
+        self.commit("Main")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "side")
+        path = self.repo / "merged.txt"
+        path.write_bytes(NAME)
+        self.commit("Merge")
+        path.unlink()
+        self.commit()
+        self.check_gate("history(blob ")

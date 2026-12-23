@@ -57,11 +57,16 @@ def main():
                     what = f"public pattern {shown!r}" if shown else f"private pattern #{n}"
                     print(f"::error::{where}:{i}: {what}")
 
-    for path in git("ls-files", "-z").decode().split("\0"):
+    for number, path in enumerate(git("ls-files", "-z").decode().split("\0"), 1):
         if not path or path in SELF or not os.path.isfile(path):
             continue
-        data = open(path, "rb").read()
-        scan(path, path + "\n" + readable(data))
+        # A path that matches a private pattern is never printed. The number is
+        # the file's position in `git ls-files`.
+        hidden = any(kind == "private" and rx.search(line)
+                     for line in path.splitlines() for kind, _, _, rx in pats)
+        where = f"file {number}" if hidden else path
+        scan(f"path of {where}", path)
+        scan(where, readable(open(path, "rb").read()))
     scan("history(messages)", git("log", "HEAD", "--format=%an <%ae>%n%cn <%ce>%n%B").decode("utf8", "replace"))
     # Inspect each historical path and each distinct blob, including deleted
     # files and merge resolutions. Git patches mix text with compressed data.
