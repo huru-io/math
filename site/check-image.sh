@@ -23,7 +23,8 @@ python3 scripts/audit.py "$context" "$base" "$image" "$work/base.tar" "$work/cur
 echo "::notice::Checking HTTP responses"
 cid=$(docker run -d --read-only --tmpfs /tmp -p 127.0.0.1::8080 "$image")
 addr=$(docker port "$cid" 8080/tcp)
-curl --retry 5 --retry-connrefused -fsS "http://$addr/" > "$work/page"
+# A busy host resets the connection while the server is still starting.
+curl --retry 8 --retry-all-errors --retry-delay 1 -fsS "http://$addr/" > "$work/page"
 cmp "$context/index.html" "$work/page"
 script=$(python3 scripts/build.py --script-name)
 curl -fsS -D "$work/headers" "http://$addr/$script" > "$work/script"
