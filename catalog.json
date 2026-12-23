@@ -19,6 +19,19 @@
       },
       "summary": "On every sufficiently large n × n board, you can complete any legal start with at most 11.23095% of n queens without moving the original queens. Lean checked the proof. The paper is under review (draft, not peer reviewed).",
       "asset": "bounds.pdf"
+    },
+    {
+      "id": "triangles",
+      "title": "Single-colour triangles",
+      "status": "checked",
+      "approved": true,
+      "release": "v0.1.0",
+      "lean": "v4.35.0",
+      "statement": "Triangles.six_lower",
+      "module": "Triangles.lean",
+      "commit": "4b9760e4df88a68dad161b59d0bb7f36d8a11b84",
+      "run": "51206493404",
+      "summary": "Mark six dots on a circle and join each pair in red or blue. At least two triangles with corners at the dots have all three sides the same colour. To get exactly two, split the dots into two groups of three. Use red within each group and blue between groups."
     }
   ]
 }

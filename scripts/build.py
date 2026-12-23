@@ -76,7 +76,8 @@ def render(doc, private=False, verify=public):
             source = f'{repo}/blob/{row["commit"]}'
             links = [(f'{source}/{row["module"]}', row["statement"]),
                      (f'{repo}/actions/runs/{row["run"]}', 'Build'),
-                     (f'{source}/CITATION.cff', 'Citation')]
+                     (f'{source}/CITATION.cff', 'Citation'),
+                     (f'{repo}/tree/{row["release"]}', row['release'])]
             if "asset" in row:
                 links.append((f'{repo}/releases/download/{row["release"]}/{row["asset"]}', 'Paper (PDF)'))
             if "readings" in row:
@@ -92,7 +93,7 @@ def render(doc, private=False, verify=public):
                     verify(url)
             detail = '<div class="links">' + ''.join(
                 f'<a href="{url}">{escape(text)}</a>' for url, text in links
-            ) + f'</div><code>Lean {row["lean"]} · {row["release"]}</code>'
+            ) + f'</div><code>Lean {row["lean"]}</code>'
         items.append(f'''<li id="workshop-{slug}">
 <span class="number">{len(items)+1:02}</span>
 <div><h3><a href="{repo}">{escape(row["title"])} ↗</a></h3>
