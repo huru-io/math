@@ -91,7 +91,10 @@ footer .foot{font-size:.94rem}
 .foot .brand svg{height:1.75rem}
 footer span,.elsewhere{color:var(--gray-200)}
 footer .elsewhere{margin-top:1.25rem;padding-top:.5rem;border-top:1px solid #fff3;font-size:.875rem}
-.elsewhere a{display:inline;padding:.85rem 0;color:var(--white);text-decoration:underline}
+.elsewhere a{position:relative;display:inline;color:var(--white);text-decoration:underline}
+.elsewhere a:focus-visible{outline-width:2px;outline-offset:2px}
+/* Taller than its line for fingers, without spreading the text. */
+.elsewhere a:before{content:"";position:absolute;inset:-.9rem 0}
 @media(max-width:46rem){
 header{font-size:.8rem;gap:.3rem;padding:.75rem 0}
 .brand{gap:.5rem}.brand span{padding-left:.5rem}.brand svg{height:1rem}
