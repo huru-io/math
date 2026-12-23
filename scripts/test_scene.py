@@ -1,10 +1,13 @@
 import json
+import math
+import random
 import re
 import unittest
 from itertools import combinations
 from html.parser import HTMLParser
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
+import still
 from audit import SCRIPT, check_page, check_script
 from build import ROOT, SCENE, render, script_name
 from still import COLOURINGS, PLACEMENTS, SCENES, draw
@@ -141,6 +144,18 @@ class SceneTests(unittest.TestCase):
         HTMLParser().feed(without)
         for name in ("queens", "triangles", "another"):
             self.assertNotIn("nan", draw(name))
+
+    def test_drawings_are_the_same_on_every_machine(self):
+        """Another maths library may round the last digit of a sine or cosine the other way."""
+        def other(function, dice):
+            return lambda x: math.nextafter(function(x), dice.choice((-2, 2)))
+
+        dice = random.Random(0)
+        for scene in (still.queens, still.triangles, still.plain):
+            expected = scene()
+            with self.subTest(scene=scene.__name__), \
+                    patch.multiple(still, sin=other(math.sin, dice), cos=other(math.cos, dice)):
+                self.assertTrue(scene() == expected, "the drawing depends on the machine")
 
     def test_a_workshop_needs_no_scene(self):
         """An entry without a scene, figure or drawing of its own still gets all three."""

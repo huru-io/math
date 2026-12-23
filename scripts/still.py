@@ -29,6 +29,11 @@ def path(points):
     return "M" + "L".join(f"{x:.0f} {y:.0f}" for x, y in points)
 
 
+def stack(shapes):
+    """Markup from back to front. Machines differ in the last digits of a depth, so equal ones keep their drawing order."""
+    return "".join(markup for _, markup in sorted(shapes, key=lambda shape: round(shape[0], 9)))
+
+
 def faces(a, b):
     p, q, s = (flat(torus(a + i, b + j)) for i, j in ((0, 0), (1e-3, 0), (0, 1e-3)))
     return (q[0] - p[0]) * (s[1] - p[1]) < (s[0] - p[0]) * (q[1] - p[1])
@@ -87,8 +92,7 @@ def queens():
                         shapes.append((torus(*ends[1])[2] + .3, f'<path class="l" d="{line}"/>'))
             if faces((c + .5) / n, (r + .5) / n):
                 shapes.append((torus((c + .5) / n, (r + .5) / n)[2] + 1, queen((c + .5) / n, (r + .5) / n, n)))
-    shapes.sort(key=lambda shape: shape[0])
-    return "".join(markup for _, markup in shapes)
+    return stack(shapes)
 
 
 def turn(point, x, y, z):
@@ -141,8 +145,7 @@ def triangles():
     for point in map(place, nodes.values()):
         x, y = flat(point)
         shapes.append((point[2] + .9, f'<circle class="q" cx="{x:.0f}" cy="{y:.0f}" r="{.25 * 500 * FOCAL / (DISTANCE - point[2]):.0f}"/>'))
-    shapes.sort(key=lambda shape: shape[0])
-    return "".join(markup for _, markup in shapes)
+    return stack(shapes)
 
 
 def plain():
@@ -155,8 +158,7 @@ def plain():
             point = turn([1.05 * cos(a) / r, 1.05 * sin(a) / r, 1.05 * sin(b) / r], -.85, .3, 0)
             x, y = flat(point)
             shapes.append((point[2], f'<circle class="q" cx="{x:.0f}" cy="{y:.0f}" r="{(.045 + .025 / r) * 500 * FOCAL / (DISTANCE - point[2]):.0f}"/>'))
-    shapes.sort(key=lambda shape: shape[0])
-    return "".join(markup for _, markup in shapes)
+    return stack(shapes)
 
 
 @cache
