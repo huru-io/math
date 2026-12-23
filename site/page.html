@@ -12,15 +12,15 @@
 $fonts
 :root{color-scheme:light dark;--white:#fff;--black:#0a0a0a;--dark:#121212;--gray-100:#ebebeb;--gray-200:#a8a8a8;--gray-300:#757575;--gray-400:#4d4d4d;
 --radius-sm:12px;--radius-md:16px;--radius-lg:20px;--radius-xl:40px;--radius-full:50px;
---paper:var(--white);--ink:var(--black);--muted:var(--gray-400);--panel:var(--gray-100);--wash:#0000000d;--rule:#0002;--signal:#006b56;--tile-a:#dfe2e1;--tile-b:#b9bfbd;--groove:#8b9491;--queen:#16201d;--edge:#757575;--red:#c22a1c;--blue:#2458c9}
-@media(prefers-color-scheme:dark){:root{--paper:var(--dark);--ink:var(--white);--muted:var(--gray-200);--panel:#242424;--rule:#fff3;--wash:#ffffff0b;--signal:#77e2c3;--tile-a:#191c1c;--tile-b:#262b2a;--groove:#3d4644;--queen:#dfe7e4;--edge:#8a8a8a;--red:#ff5a45;--blue:#6f9dff}}
+--veil:70%;--glass:blur(14px) saturate(1.3);--paper:var(--white);--ink:var(--black);--muted:var(--gray-400);--panel:var(--gray-100);--wash:#0000000d;--rule:#0002;--signal:#006b56;--tile-a:#dfe2e1;--tile-b:#b9bfbd;--groove:#8b9491;--queen:#16201d;--edge:#757575;--red:#c22a1c;--blue:#2458c9}
+@media(prefers-color-scheme:dark){:root{--veil:68%;--glass:blur(14px) brightness(.55);--paper:var(--dark);--ink:var(--white);--muted:var(--gray-200);--panel:#242424;--rule:#fff3;--wash:#ffffff0b;--signal:#77e2c3;--tile-a:#191c1c;--tile-b:#262b2a;--groove:#3d4644;--queen:#dfe7e4;--edge:#8a8a8a;--red:#ff5a45;--blue:#6f9dff}}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:1rem/1.5 Inter,sans-serif;letter-spacing:-.025em;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
 html,body{overflow-x:clip}
 header,main,footer .foot{width:min(92%,80rem);margin:auto}
 header,footer .foot,.card .foot,.brand{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 header{position:relative;z-index:1}
-header{padding:1.25rem 0;font-weight:500;font-size:.9rem}
+header{padding:.9rem 0;font-weight:500;font-size:.9rem}
 a{color:inherit;text-underline-offset:.24em;display:inline-flex;align-items:center;min-height:44px;max-width:100%}
 a:focus-visible{outline:3px solid var(--signal);outline-offset:4px}
 header a,.brand{text-decoration:none}
@@ -29,11 +29,11 @@ a:hover{text-decoration:underline}
 .brand svg{height:1.28rem}
 .brand span{display:flex;align-items:center;gap:.35rem;fill:currentColor;border-left:1px solid var(--rule);padding-left:.8rem}
 /* The stage is laid out the same way with and without the scene, so nothing moves when it starts. */
-.hero{touch-action:pan-y pinch-zoom;--stage:min(66rem,58vw,94svh);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.35fr) 1fr;gap:1.5rem 2rem;align-items:start;align-content:space-between;grid-template-rows:auto 1fr;min-height:clamp(38rem,calc(100svh - 5.25rem),60rem);padding:clamp(1.5rem,5svh,4.5rem) 1rem 1.5rem}
+.hero{touch-action:pan-y pinch-zoom;--stage:min(66rem,58vw,94svh);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.35fr) 1fr;gap:1.5rem 2rem;align-items:start;align-content:space-between;grid-template-rows:auto 1fr;min-height:clamp(38rem,calc(100svh - 4.55rem),55rem);padding:clamp(.75rem,2.2svh,1.75rem) 1rem 1.5rem}
 .hero>div:first-child{position:relative;z-index:0;padding-right:2rem}
 /* Whatever passes behind the words is held back to keep them readable. */
 .hero>div:first-child:before{content:"";position:absolute;z-index:-1;inset:-4rem -5rem;background:var(--paper);opacity:.88;-webkit-mask:linear-gradient(90deg,#0000,#000 5rem calc(100% - 5rem),#0000),linear-gradient(#0000,#000 4rem calc(100% - 4rem),#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 5rem calc(100% - 5rem),#0000),linear-gradient(#0000,#000 4rem calc(100% - 4rem),#0000);mask-composite:intersect}
-.stage{position:absolute;z-index:-1;inset:-5.25rem calc(50% - 50vw) 0;overflow:clip;pointer-events:none}
+.stage{position:absolute;z-index:-1;inset:-4.55rem calc(50% - 50vw) 0;overflow:clip;pointer-events:none}
 .still,.scene{position:absolute}
 .still{width:var(--stage);aspect-ratio:1;right:calc(24vw - var(--stage)/2);top:calc(48% - var(--stage)/2)}
 .still .a{fill:var(--tile-a)}.still .b{fill:var(--tile-b)}.still .a,.still .b{stroke:var(--groove);stroke-width:1.5}
@@ -49,13 +49,14 @@ a:hover{text-decoration:underline}
 .motion svg{width:.8rem;height:.8rem;fill:currentColor}
 .motion .play,.motion[data-paused=true] .pause{display:none}.motion[data-paused=true] .play{display:block}
 h1,h2{font:550 1.45rem/1.1 'Inter Tight',sans-serif;letter-spacing:-.05em}
-h1{font-size:clamp(3rem,min(7.25vw,12svh),6.6rem);letter-spacing:-.065em;margin:1.2rem 0}
+h1{font-size:clamp(3rem,min(7.25vw,12svh),6.6rem);letter-spacing:-.065em;margin:.8rem 0}
 .hero p{font-size:clamp(1rem,min(1.6vw,2.6svh),1.4rem);max-width:46ch;color:var(--muted);text-wrap:pretty}
 small,figcaption{font-size:.875rem;color:var(--muted)}
 .hero small{font-weight:550;display:flex;align-items:center;gap:.6rem}
 .hero small:before{content:"";width:.55rem;height:.55rem;background:var(--signal);border-radius:50%}
 /* The cards scroll and snap by themselves. The script adds arrows, dots, dragging and the scene behind. */
 .picker{grid-column:1;align-self:end;justify-self:start;width:min(100%,40rem);background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius-md);overflow:hidden}
+@supports(color:color-mix(in srgb,red,blue)){.picker{background:color-mix(in srgb,var(--paper) var(--veil),transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}}
 .cards{position:relative;list-style:none;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
 .cards::-webkit-scrollbar{display:none}
 .cards.held{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
@@ -92,7 +93,7 @@ footer span{color:var(--gray-200)}
 @media(max-width:46rem){
 header{font-size:.8rem;gap:.3rem;padding:.75rem 0}
 .brand{gap:.5rem}.brand span{padding-left:.5rem}.brand svg{height:1rem}
-.hero{--stage:min(108vw,34rem);grid-template-columns:1fr;gap:0;padding:1.6rem .4rem}
+.hero{--stage:min(108vw,34rem);grid-template-columns:1fr;gap:0;padding:.8rem .4rem 1.6rem}
 /* The stage stands between the words and the cards and runs a little way behind both. */
 .stage{position:relative;inset:auto;grid-row:2;grid-column:1;height:calc(var(--stage)*.93 + 11rem);margin:-6rem calc(50% - 50vw) -5rem}
 .scene{-webkit-mask:linear-gradient(#0000,#000 6rem calc(100% - 5rem),#0000);mask:linear-gradient(#0000,#000 6rem calc(100% - 5rem),#0000)}
@@ -102,7 +103,7 @@ header{font-size:.8rem;gap:.3rem;padding:.75rem 0}
 .picker{grid-row:3}
 .motion{position:relative;inset:auto;grid-row:2;grid-column:1;align-self:end;justify-self:end;margin-bottom:.75rem;width:44px;padding:0;justify-content:center}
 .motion span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-h1{font-size:12.4vw;margin:.7rem 0}
+h1{font-size:12.4vw;margin:.6rem 0}
 .card{grid-template:auto auto 1fr/1fr;gap:.9rem;padding:1rem}
 .card figure{grid-row:auto;display:flex;align-items:center;gap:1rem}
 .card figure svg{width:6.4rem;flex:none}
