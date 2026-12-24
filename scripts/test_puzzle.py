@@ -74,10 +74,10 @@ class PuzzleTests(unittest.TestCase):
 
     def test_page(self):
         page = render(CATALOG, verify=Mock())
-        self.assertEqual(page.count("<dialog"), 2)
+        self.assertEqual(page.count("<dialog"), 3)
         card = page.split('id="workshop-triangles"')[1].split("</li>")[0]
-        self.assertRegex(card, r'<button class="pill try" type="button" aria-haspopup="dialog" hidden>Try it</button>')
-        self.assertEqual(page.count('class="pill try"'), 2)
+        self.assertRegex(card, r'<button class="pill try" type="button" aria-haspopup="dialog" data-opens="try-triangles" hidden>Try it</button>')
+        self.assertEqual(page.count('class="pill try"'), 3)
         self.assertRegex(page, r"<noscript><style>[^/]*\.try\[hidden\]\{display:none\}")
         self.assertIn('role="status"', page.split('id="try-triangles"')[1].split("</dialog>")[0])
         for text in (b"Two is the least possible, so nobody gets below it.", b"With six dots nobody can do this."):

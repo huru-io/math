@@ -36,7 +36,7 @@ Add an entry to `catalog.json`. That is enough for a card with the mark as its f
 
 * `site/scene/scenes/<id>.js` is its scene. The build finds it by name. It exports a function that receives `{coarse, shared}` and returns `parts` (three.js objects), `first` (the opening second, also shown as a still), `update({time, lean, tall, middle})` and optionally `dispose()`. Spread `shared` into the uniforms to get the light or dark setting and colours. The stage handles size, pausing, reduced motion and the change between cards.
 * `site/cards/<id>.svg` is the figure on its card.
-* `site/cards/<id>.html` is a dialog for a checked card. With it the build adds a hidden “Try it” button, and a script must show the button and open the dialog. `site/scene/puzzle.js` does this for the triangles puzzle and `site/scene/squares.js` for the 4 × 4 queens puzzle. Give the dialog the id `try-<id>`.
+* `site/cards/<id>.html` is a dialog for a checked card, and `site/cards/<id>.<name>.html` is a further one. Give the dialog the id `try-<id>` or `try-<id>-<name>`, and put the words of its button in `data-button`. The build adds the button, hidden, and a script must show it and open the dialog. `site/scene/puzzle.js` does this for the triangles puzzle, `site/scene/squares.js` for the 4 × 4 queens puzzle and `site/scene/copies.js` for the board that builds a bigger one. The last two share `site/scene/board.js`.
 * A function in `scripts/still.py` draws its first frame for readers without WebGL.
 
 `site/scene.js` is the bundle of `site/scene/main.js`, the scenes and the used parts of three.js (MIT, license kept in the file). It is committed so that building the site needs only Python. CI rebuilds it from the lock file and compares the bytes. After editing a scene run:

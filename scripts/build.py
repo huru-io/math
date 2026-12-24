@@ -3,6 +3,7 @@ import argparse
 import hashlib
 from base64 import b64encode
 import json
+import re
 from html import escape
 from pathlib import Path
 from string import Template
@@ -53,10 +54,17 @@ def figure(slug):
     return path.read_text(encoding="utf8").strip() if path.exists() else sigma().replace("<svg ", '<svg class="mark" aria-hidden="true" ')
 
 
-def puzzle(row):
-    """The dialog from site/cards that lets a visitor try a checked result, if there is one."""
-    path = ROOT / f"site/cards/{row['id']}.html"
-    return path.read_text(encoding="utf8").strip() if row["status"] == "checked" and path.exists() else ""
+def puzzles(row):
+    """The dialogs from site/cards that let a visitor try something on a checked card: <id>.html, then <id>.<name>.html."""
+    folder = ROOT / "site/cards"
+    paths = [*folder.glob(f"{row['id']}.html"), *sorted(folder.glob(f"{row['id']}.*.html"))]
+    return [path.read_text(encoding="utf8").strip() for path in paths] if row["status"] == "checked" else []
+
+
+def attempt(dialog):
+    """The button that opens a dialog. It stays hidden until the script runs."""
+    slug, label = re.match(r'<dialog class="puzzle" id="(try-[a-z-]+)" data-button="([^"]+)"', dialog).groups()
+    return f'<button class="pill try" type="button" aria-haspopup="dialog" data-opens="{slug}" hidden>{label}</button>'
 
 
 def icon(path):
@@ -80,8 +88,8 @@ def card(row):
                      f'or peer reviewed.</span></span><span class="version">{row["release"]} · Lean {row["lean"]}</span>')
         foot = (f'<div class="foot"><div>{proof}</div><a class="explore" href="https://github.com/huru-io/{slug}" target="_blank" '
                 f'rel="noopener noreferrer">Explore<span class="hush"> {title} on GitHub, opens in a new tab</span>{OUT}</a></div>')
-    attempt = '<button class="pill try" type="button" aria-haspopup="dialog" hidden>Try it</button>' if puzzle(row) else ""
-    caption = f'<figcaption>{escape(row.get("caption", ""))}{attempt}</figcaption>' if "caption" in row or attempt else ""
+    attempts = "".join(map(attempt, puzzles(row)))
+    caption = f'<figcaption>{escape(row.get("caption", ""))}{attempts}</figcaption>' if "caption" in row or attempts else ""
     return (f'<li class="card" id="workshop-{slug}" data-workshop="{slug}" data-title="{title}">'
             f'<figure>{figure(slug)}{caption}</figure>'
             f'<div class="words"><small>{kind}</small><h2>{title}</h2>{body}</div>{foot}</li>')
@@ -122,7 +130,7 @@ def render(doc, private=False, verify=public):
     return Template((ROOT / "site/page.html").read_text(encoding="utf8")).substitute(
         source_link=source_link, mark=sigma(), favicon=b64encode((ROOT / "docs/marks/sigma.svg").read_bytes()).decode(),
         fonts=fonts(), logo=(BRAND / "huru.svg").read_text().replace("#fff", "currentColor"),
-        picker=picker(rows), puzzles="".join(map(puzzle, rows)), stills=drawings,
+        picker=picker(rows), puzzles="\n".join(dialog for row in rows for dialog in puzzles(row)), stills=drawings,
         script=script_name(SCENE.read_bytes()), label="<small>Private preview</small>" if private else "")
 
 
