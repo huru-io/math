@@ -33,7 +33,7 @@ export const ENDS = {
 };
 
 export function puzzle() {
-  const open = document.querySelector('.try'), box = document.querySelector('.puzzle');
+  const open = document.querySelector('#workshop-triangles .try'), box = document.querySelector('#try-triangles');
   if (!open || !box || !box.showModal) return;
   const svg = box.querySelector('svg'), title = box.querySelector('h2'), fewer = box.querySelector('.fewer');
   const [news, count, end] = box.querySelector('[role=status]').children;

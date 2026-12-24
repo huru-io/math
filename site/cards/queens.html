@@ -1,0 +1,19 @@
+<dialog class="puzzle" id="try-queens" aria-labelledby="squares-title" aria-describedby="squares-how">
+<div class="top"><h2 id="squares-title">Can you place all four queens?</h2><button class="pill close" type="button">Close</button></div>
+<p id="squares-how"><span class="where">The first queen stays in the corner.</span> Select a square to place a queen, or a placed queen to take it back. No two queens may share a row, a column or a diagonal.</p>
+<p class="count" role="status"><span class="hush"></span><b></b> <span></span></p>
+<div class="board" role="group" aria-label="A board with four rows and four columns"></div>
+<div class="do"><button class="pill again" type="button">Start again</button><button class="pill move" type="button">Move the first queen one square</button></div>
+<details><summary>Show the count for every first square</summary>
+<table><caption>In how many finished boards a queen stands on each square</caption>
+<tr><td></td><th scope="col">Column 1</th><th scope="col">Column 2</th><th scope="col">Column 3</th><th scope="col">Column 4</th></tr>
+<tr><th scope="row">Row 1</th><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">Row 2</th><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">Row 3</th><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">Row 4</th><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+</table>
+<p>These numbers were computed: a program went through all 1,820 ways to choose four squares. Two finished boards came out, with queens in columns 2, 4, 1, 3 and 3, 1, 4, 2 from the top row down.</p>
+</details>
+<p class="only">This is only about the 4 × 4 board. The theorem on the card is about very large boards.</p>
+<template class="data">{"board": "4 x 4", "rows": "top to bottom", "columns": "left to right, numbered from 1", "status": "computed by going through all 1820 sets of four squares, not a formal proof", "finished_boards_with_a_queen_on_each_square": [[0, 1, 1, 0], [1, 0, 0, 1], [1, 0, 0, 1], [0, 1, 1, 0]], "finished_boards_as_columns_by_row": [[2, 4, 1, 3], [3, 1, 4, 2]]}</template>
+</dialog>
