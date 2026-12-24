@@ -53,6 +53,12 @@ def figure(slug):
     return path.read_text(encoding="utf8").strip() if path.exists() else sigma().replace("<svg ", '<svg class="mark" aria-hidden="true" ')
 
 
+def puzzle(row):
+    """The dialog from site/cards that lets a visitor try a checked result, if there is one."""
+    path = ROOT / f"site/cards/{row['id']}.html"
+    return path.read_text(encoding="utf8").strip() if row["status"] == "checked" and path.exists() else ""
+
+
 def icon(path):
     return f'<svg class="icon" viewBox="0 0 12 12" aria-hidden="true"><path d="{path}"/></svg>'
 
@@ -74,7 +80,8 @@ def card(row):
                      f'or peer reviewed.</span></span><span class="version">{row["release"]} · Lean {row["lean"]}</span>')
         foot = (f'<div class="foot"><div>{proof}</div><a class="explore" href="https://github.com/huru-io/{slug}" target="_blank" '
                 f'rel="noopener noreferrer">Explore<span class="hush"> {title} on GitHub, opens in a new tab</span>{OUT}</a></div>')
-    caption = f'<figcaption>{escape(row["caption"])}</figcaption>' if "caption" in row else ""
+    attempt = '<button class="pill try" type="button" aria-haspopup="dialog" hidden>Try it</button>' if puzzle(row) else ""
+    caption = f'<figcaption>{escape(row.get("caption", ""))}{attempt}</figcaption>' if "caption" in row or attempt else ""
     return (f'<li class="card" id="workshop-{slug}" data-workshop="{slug}" data-title="{title}">'
             f'<figure>{figure(slug)}{caption}</figure>'
             f'<div class="words"><small>{kind}</small><h2>{title}</h2>{body}</div>{foot}</li>')
@@ -115,7 +122,8 @@ def render(doc, private=False, verify=public):
     return Template((ROOT / "site/page.html").read_text(encoding="utf8")).substitute(
         source_link=source_link, mark=sigma(), favicon=b64encode((ROOT / "docs/marks/sigma.svg").read_bytes()).decode(),
         fonts=fonts(), logo=(BRAND / "huru.svg").read_text().replace("#fff", "currentColor"),
-        picker=picker(rows), stills=drawings, script=script_name(SCENE.read_bytes()), label="<small>Private preview</small>" if private else "")
+        picker=picker(rows), puzzles="".join(map(puzzle, rows)), stills=drawings,
+        script=script_name(SCENE.read_bytes()), label="<small>Private preview</small>" if private else "")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,8 @@ Behind them runs a scene chosen by the card on screen. The queens scene complete
 
 Each workshop is one card with a stable fragment such as `#workshop-queens`. There is no list elsewhere on the page. The card holds the name, the kind of result, a plain sentence on what is presented or achieved, a short explanation, a figure and the mark “Lean checked the proof”. It has one link, Explore, which opens the repository in a new tab. The README there leads to the statement, the paper, the checks and the citation.
 
+The triangles card also has a “Try it” button, shown only when the script runs. It opens a dialog with six numbered dots and their fifteen lines. Selecting a line switches its colour, a live count follows, and the single-colour triangles are shaded and listed. The puzzle asks for fewer than two. At two it says that this is the least possible and that Lean checked the proof. `scripts/test_puzzle.py` runs the page’s own count over all 32,768 colourings. The markup is `site/cards/triangles.html` and appears only while the entry is checked.
+
 Keep the tone modest. Say plainly when a result is already known and by whom. For an improved bound name the previously published one and its source, and say when a paper is a draft or has not been peer reviewed.
 
 Reserve “Lean checked the proof” for a named statement with a successful build at that revision and a reviewed axiom report excluding placeholders and unapproved assumptions. It means neither new nor peer reviewed, and the card’s accessible text says so. The [component standard](component-standard.md) describes the evidence and catalog fields.
@@ -22,10 +24,10 @@ Reserve “Lean checked the proof” for a named statement with a successful bui
 
 Inter Tight headings, Inter body text and monospace identifiers use the system color preference. The layout stacks on narrow screens. Links have a visible keyboard focus ring and at least 44 pixels of target height. The footer links to the site source when available anonymously. Below it, “Elsewhere” names Palomar, an independent public registry, with one plain link and no logo. It implies no registration, endorsement or partnership.
 
-Cards never move by themselves. They work by swipe, drag, buttons and arrow keys, and each keeps its text on a solid panel.
+Cards never move by themselves. They work by swipe, drag, buttons and arrow keys, and each keeps its text on a solid panel. In the puzzle every line is a button with its name and colour, a tap picks the closest line, and red lines are thicker than blue ones.
 
 Test both palettes at 320, 390, 768 and 1440 pixels and at 200% zoom. Check keyboard order, headings, contrast, working fragments and horizontal overflow. Exercise an empty catalog, a single workshop and multiple workshops with long titles.
 
 ## Static build
 
-Generate semantic HTML and CSS from the versioned catalog. Reject duplicate IDs, escape text and verify each published GitHub destination anonymously. Keep drafts out of the published page. The page is complete without client JavaScript. One self-hosted script moves the cards and draws the background, and nothing else. There are no runtime API calls, analytics or remote fonts.
+Generate semantic HTML and CSS from the versioned catalog. Reject duplicate IDs, escape text and verify each published GitHub destination anonymously. Keep drafts out of the published page. The page is complete without client JavaScript. One self-hosted script moves the cards, draws the background and runs the triangles puzzle, and nothing else. There are no runtime API calls, analytics or remote fonts.
