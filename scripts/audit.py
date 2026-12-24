@@ -109,7 +109,7 @@ if __name__ == "__main__":
             "7cc1cb2e990ffa91e163add026e192aa265ff114e602f25205f82b7dea471559"):
         raise ValueError("review changes to site/Dockerfile before updating its digest")
     if hashlib.sha256(Path("site/default.conf").read_bytes()).hexdigest() != (
-            "b7baee6b5861a940c78b75e46586148551b19acf54390c104e2fc7e805a0517c"):
+            "d220e14a063cbbb2b22b75eb784dc151302c6dbfc82ff57ffd381cb35a805c9e"):
         raise ValueError("review changes to site/default.conf before updating its digest")
     context = Path(sys.argv[1])
     doc = json.loads(Path("catalog.json").read_text(), object_pairs_hook=unique)
