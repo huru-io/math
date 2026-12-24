@@ -2,7 +2,7 @@
 
 Math Foundry is an experimental Huru project. This repository is the public source for [math.huru.ca](https://math.huru.ca/). It builds a static catalog of mathematical workshops. See the [site brief](docs/site-brief.md) and [component standard](docs/component-standard.md).
 
-Run with Python 3 from the repository root.
+Run with Python 3 from the repository root. The tests also need Node.js.
 
 ```sh
 python3 -m unittest discover -s scripts
@@ -36,7 +36,7 @@ Add an entry to `catalog.json`. That is enough for a card with the mark as its f
 
 * `site/scene/scenes/<id>.js` is its scene. The build finds it by name. It exports a function that receives `{coarse, shared}` and returns `parts` (three.js objects), `first` (the opening second, also shown as a still), `update({time, lean, tall, middle})` and optionally `dispose()`. Spread `shared` into the uniforms to get the light or dark setting and colours. The stage handles size, pausing, reduced motion and the change between cards.
 * `site/cards/<id>.svg` is the figure on its card.
-* `site/cards/<id>.html` is a dialog that opens from a “Try it” button on a checked card, as the triangles puzzle in `site/scene/puzzle.js` does.
+* `site/cards/<id>.html` is a dialog for a checked card. With it the build adds a hidden “Try it” button, and a script must show the button and open the dialog. `site/scene/puzzle.js` does this for the triangles puzzle, the only one so far.
 * A function in `scripts/still.py` draws its first frame for readers without WebGL.
 
 `site/scene.js` is the bundle of `site/scene/main.js`, the scenes and the used parts of three.js (MIT, license kept in the file). It is committed so that building the site needs only Python. CI rebuilds it from the lock file and compares the bytes. After editing a scene run:

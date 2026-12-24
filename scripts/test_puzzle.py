@@ -9,13 +9,14 @@ from build import ROOT, SCENE, render
 CATALOG = json.loads((ROOT / "catalog.json").read_text())
 # Runs the page's own functions. Bit i of a colouring says whether line i is red.
 ASK = """
-const {LINES, START, single, nearest} = await import(process.argv[1]);
+const {LINES, START, ENDS, single, nearest} = await import(process.argv[1]);
 const found = c => single(LINES.map((_, i) => Boolean(c >> i & 1)));
 const start = START.reduce((sum, red, i) => sum + (red << i), 0);
 console.log(JSON.stringify({
-  lines: LINES, start, triangles: found(start),
+  lines: LINES, start, ends: ENDS, triangles: found(start),
   counts: Array.from({length: 1 << LINES.length}, (_, c) => found(c).length),
-  picked: Array.from({length: 266}, (_, y) => Array.from({length: 283}, (_, x) => nearest(x, y))),
+  five: Array.from({length: 1 << 10}, (_, c) => single(LINES.slice(0, 10).map((_, i) => Boolean(c >> i & 1))).length),
+  picked: [6, 5].map(size => Array.from({length: 266}, (_, y) => Array.from({length: 283}, (_, x) => nearest(x, y, size)))),
 }));
 """
 
@@ -46,9 +47,30 @@ class PuzzleTests(unittest.TestCase):
         self.assertEqual(steps, 4)
 
     def test_every_line_can_be_picked(self):
-        picked = [i for row in self.page["picked"] for i in row]
-        for i in range(15):
-            self.assertGreater(picked.count(i), 800, self.lines[i])
+        for size, places in zip((6, 5), self.page["picked"]):
+            picked = [i for row in places for i in row]
+            lines = size * (size - 1) // 2
+            self.assertLess(max(picked), lines)
+            for i in range(lines):
+                self.assertGreater(picked.count(i), 800, (size, self.lines[i]))
+
+    def test_five_dots(self):
+        """The first ten lines are the five dots. All 2^10 colourings, and what the page says at which count."""
+        self.assertEqual(sorted(self.lines[:10]), list(combinations(range(5), 2)))
+        bit = {line: 1 << i for i, line in enumerate(self.lines[:10])}
+        masks = [sum(bit[pair] for pair in combinations(t, 2)) for t in combinations(range(5), 3)]
+        counts = self.page["five"]
+        self.assertEqual(counts, [sum(c & m in (0, m) for m in masks) for c in range(1 << 10)])
+        self.assertEqual(min(counts), 0)
+        start = self.page["start"] % (1 << 10)
+        self.assertEqual(counts[start], 3)
+        self.assertEqual(min(bin(start ^ c).count("1") for c, count in enumerate(counts) if count == 0), 4)
+
+    def test_lean_is_named_only_where_it_checked(self):
+        named = [(size, count) for size, ends in self.page["ends"].items() for count, text in ends.items() if "Lean" in text]
+        self.assertEqual(named, [("5", "0"), ("6", "2")])
+        self.assertIn("With six dots nobody can do this.", self.page["ends"]["5"]["0"])
+        self.assertIn("Two is the least possible, so nobody gets below it.", self.page["ends"]["6"]["2"])
 
     def test_page(self):
         page = render(CATALOG, verify=Mock())
@@ -58,7 +80,8 @@ class PuzzleTests(unittest.TestCase):
         self.assertEqual(page.count('class="pill try"'), 1)
         self.assertRegex(page, r"<noscript><style>[^/]*\.try\[hidden\]\{display:none\}")
         self.assertIn('role="status"', page.split("<dialog")[1].split("</dialog>")[0])
-        self.assertIn(b"Two is the least possible, so nobody gets below it. Lean checked the proof.", SCENE.read_bytes())
+        for text in (b"Two is the least possible, so nobody gets below it.", b"With six dots nobody can do this."):
+            self.assertIn(text, SCENE.read_bytes())
 
     def test_only_with_a_checked_result(self):
         row = next(row for row in CATALOG["components"] if row["id"] == "triangles")

@@ -103,6 +103,12 @@ class SceneTests(unittest.TestCase):
             "default-src": "'none'", "script-src": "'self'", "font-src": "data:", "img-src": "data:",
             "style-src": "'unsafe-inline'", "base-uri": "'none'", "frame-ancestors": "'none'"})
 
+    def test_the_page_is_never_stale(self):
+        text = (ROOT / "site/default.conf").read_text()
+        # "expires -1" sends Cache-Control: no-cache; add_header here would drop the headers set above.
+        self.assertRegex(text, r"location = /index\.html \{\s*expires -1;\s*\}")
+        self.assertEqual(text.count("add_header"), 2)
+
     def test_fingerprint(self):
         name = script_name(SCENE.read_bytes())
         self.assertEqual(SCRIPT.findall(self.page.encode()), [name.encode()])
@@ -131,7 +137,7 @@ class SceneTests(unittest.TestCase):
         """Everything a reader needs is in the page before the script runs."""
         without = SCRIPT.sub(b"", self.page.encode()).decode()
         self.assertIn("Eight queens. No shared row, column or diagonal.", without)
-        self.assertIn("Six dots, every pair joined. Exactly two single-colour triangles.", without)
+        self.assertIn("Six dots, every pair joined. In this picture, exactly two single-colour triangles.", without)
         self.assertEqual(without.count('class="explore"'), 2)
         self.assertIn("<noscript><style>.cards{display:block", without)  # one card below the other
         self.assertIn('<div class="steps" hidden>', without)

@@ -20,7 +20,7 @@
       "title": "Single-colour triangles",
       "kind": "Known result, formalized",
       "contribution": "A classic, known result (A. W. Goodman, 1959). What this project adds is a proof checked by Lean.",
-      "caption": "Six dots, every pair joined. Exactly two single-colour triangles.",
+      "caption": "Six dots, every pair joined. In this picture, exactly two single-colour triangles.",
       "status": "checked",
       "approved": true,
       "release": "v0.1.1",
