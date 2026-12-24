@@ -1,5 +1,7 @@
 // The puzzle on the triangles card: lines to colour between six dots or five, and a live count of single-colour triangles.
 // The part above the function puzzle() needs no page, so scripts/test_puzzle.py runs it as it is.
+import {room} from './tools.js';
+
 const DOTS = [[75, 16], [229, 36], [266, 126], [172, 249], [75, 236], [16, 93]]; // a turned hexagon: no three lines cross in one point
 const RADIUS = 13;
 /** Sorted by the higher dot, so the first ten lines join the first five dots. */
@@ -33,7 +35,7 @@ export const ENDS = {
 };
 
 export function puzzle() {
-  const open = document.querySelector('.try'), box = document.querySelector('.puzzle');
+  const open = document.querySelector('#workshop-triangles .try'), box = document.querySelector('#try-triangles');
   if (!open || !box || !box.showModal) return;
   const svg = box.querySelector('svg'), title = box.querySelector('h2'), fewer = box.querySelector('.fewer');
   const [news, count, end] = box.querySelector('[role=status]').children;
@@ -44,6 +46,9 @@ export function puzzle() {
     + DOTS.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${RADIUS}"/><text x="${x}" y="${y}" dy=".35em">${i + 1}</text>`).join('');
   const last = [...svg.querySelectorAll('circle, text')].slice(-2);
   const panes = svg.firstChild, lines = [...svg.querySelectorAll('[role=button]')];
+  room(box.querySelector('[role=status]'), Object.values(ENDS).flatMap(Object.values));
+  const list = box.querySelector('.found span');
+  room(list.parentNode, [TRIANGLES.map(dots => `${name(dots)} blue`).join(', ')]); // the longest list there is
   let red, size = DOTS.length;
 
   function show(text) {
@@ -59,7 +64,7 @@ export function puzzle() {
     news.textContent = text;
     count.textContent = `${found.length} single-colour triangle${found.length === 1 ? '' : 's'}.`;
     end.textContent = ENDS[size][found.length] ?? '';
-    box.querySelector('.found').textContent = found.map(dots => `${name(dots)} ${kind(dots)}`).join(', ');
+    list.textContent = found.map(dots => `${name(dots)} ${kind(dots)}`).join(', ');
   }
   function flip(i) {
     red[i] = !red[i];

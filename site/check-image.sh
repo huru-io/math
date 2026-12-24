@@ -34,3 +34,8 @@ grep -qi "script-src 'self';" "$work/headers"
 for path in catalog.json .git/config preview.html 50x.html scene.js scene.0000000000000000.js; do
   test "$(curl -sS -o /dev/null -w '%{http_code}' "http://$addr/$path")" = 404
 done
+curl -sS -i "http://$addr/catalog.json" > "$work/missing"
+if grep -qi "nginx/" "$work/missing"; then
+  echo "::error::The error page names the version of the server"
+  exit 1
+fi

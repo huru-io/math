@@ -87,19 +87,34 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .dot[aria-current]:before{width:22px;background:var(--signal);border-color:var(--signal)}
 .hush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .try{margin-top:.6rem}.try[hidden]{visibility:hidden}
-.puzzle{scroll-padding-top:5rem;margin:auto;width:min(100% - 1rem,34rem);max-width:none;max-height:calc(100dvh - 1rem);overflow:auto;overscroll-behavior:contain;padding:1rem;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius-md)}
+/* No padding on top: the status line sticks to the edge, and nothing shows above it. */
+.puzzle{scroll-padding-top:8.5rem;margin:auto;width:min(100% - 1rem,34rem);max-width:none;max-height:calc(100dvh - 1rem);overflow:auto;overscroll-behavior:contain;padding:0 1rem 1rem;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius-md)}
 .puzzle::backdrop{background:#000a}
-.puzzle .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.5rem}.puzzle .close{flex:none}.puzzle .do{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.6rem}
+.puzzle .top{padding-top:1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.5rem}.puzzle .close{flex:none}.puzzle .do{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.6rem}
 .puzzle p{font-size:.875rem;line-height:1.42;color:var(--muted)}
-/* Room for the longest usual text, so the lines stay where they are while the numbers change. */
-.puzzle .count{position:sticky;top:0;z-index:1;background:var(--paper);font-size:1rem;min-height:4.3rem;margin-top:.5rem;color:var(--ink)}.puzzle .count b{display:block}.puzzle .found{min-height:3.8rem;margin-top:.6rem}
-@media(max-width:24rem){.puzzle .count{min-height:5.7rem}}
+/* The script lays unseen copies of all texts under the last one, and under the list of triangles.
+   So the drawing stays where it is when they change. */
+.puzzle .count{position:sticky;top:0;z-index:1;background:var(--paper);font-size:1rem;padding:.5rem 0 .4rem;color:var(--ink);display:grid}.puzzle .count>*{grid-area:2/1}.puzzle .count b{grid-area:1/1}.puzzle .room{visibility:hidden}.puzzle .found{margin-top:.6rem;display:grid}.puzzle .found>*{grid-area:1/1}
 .puzzle svg{display:block;width:100%;max-height:max(17rem,100svh - 22rem);touch-action:manipulation}
 .puzzle path{fill:none;stroke-width:3}.puzzle .red{stroke:var(--red)}.puzzle .blue{stroke:var(--blue)}.puzzle .red path{stroke-width:7}
 .puzzle path.red{fill:var(--red);stroke:none}.puzzle path.blue{fill:var(--blue);stroke:none}
 .puzzle g{outline:none;cursor:pointer}.puzzle path.halo{stroke:none;stroke-width:19}
 .puzzle .near .halo{stroke:var(--rule)}.puzzle g:focus-visible .halo{stroke:var(--signal)}
 .puzzle circle{fill:var(--ink)}.puzzle text{fill:var(--paper);font-size:15px;font-weight:600;text-anchor:middle;pointer-events:none}
+/* The squares are buttons. The first queen has the accent colour; a red frame marks a queen that attacks the square just tried.
+   The sentence on the first queen has its own line and the button its own width, so nothing shifts under a finger when that queen moves. */
+.where{display:block}.move{min-width:16.5rem;justify-content:center}
+.board{display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,22rem,max(15rem,100svh - 24rem));margin:auto;border:1px solid var(--edge)}
+.board button{appearance:none;border:0;padding:0;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.board .a{background:var(--tile-a)}.board .b{background:var(--tile-b)}
+.board svg{width:68%;visibility:hidden;pointer-events:none}.board .queen svg{visibility:visible}
+.board path{fill:var(--queen)}.board .first path{fill:var(--signal)}
+.board .marked{box-shadow:inset 0 0 0 5px var(--red)}
+.board button:focus-visible{outline:3px solid var(--signal);outline-offset:-3px}
+.puzzle summary{min-height:44px;display:flex;align-items:center;margin-top:.6rem;font-size:.875rem;cursor:pointer;text-decoration:underline;text-underline-offset:.24em}
+.puzzle summary:focus-visible{outline:3px solid var(--signal);outline-offset:-3px}
+.puzzle table{border-collapse:collapse;font-size:.875rem;margin-bottom:.6rem}.puzzle caption{text-align:left;color:var(--muted);padding-bottom:.4rem}
+.puzzle th,.puzzle td{padding:.25rem .5rem;border:1px solid var(--rule);text-align:center;font-weight:400}.puzzle th{white-space:nowrap}.puzzle .only{margin-top:.6rem}
 .empty{grid-column:1;align-self:end}
 footer{--signal:#77e2c3;background:var(--black);color:var(--white);padding:3rem 0}
 footer .foot{font-size:.94rem}
