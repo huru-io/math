@@ -109,6 +109,14 @@ class SceneTests(unittest.TestCase):
         self.assertRegex(text, r"location = /index\.html \{\s*expires -1;\s*\}")
         self.assertEqual(text.count("add_header"), 2)
 
+    def test_the_server_does_not_name_its_version(self):
+        """Reads the setting only. site/check-image.sh asks the running container."""
+        places = [path for path in (ROOT / "site").iterdir() if path.suffix in (".conf", ".sh") or path.name == "Dockerfile"]
+        self.assertEqual(len(places), 4)
+        found = [value for path in places for value in re.findall(r"server_tokens\s+(\S+?);", path.read_text())]
+        self.assertEqual(found, ["off"])
+        self.assertIn('grep -qi "nginx/" "$work/missing"', (ROOT / "site/check-image.sh").read_text())
+
     def test_fingerprint(self):
         name = script_name(SCENE.read_bytes())
         self.assertEqual(SCRIPT.findall(self.page.encode()), [name.encode()])

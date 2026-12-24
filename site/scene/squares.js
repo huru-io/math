@@ -1,5 +1,7 @@
 // The puzzle on the queens card: four queens on a 4 × 4 board, the first one given.
 // The part above the function squares() needs no page, so scripts/test_squares.py runs it as it is.
+import {room} from './tools.js';
+
 const SIDE = 4;
 export const SQUARES = Array.from({length: SIDE * SIDE}, (_, i) => [Math.floor(i / SIDE), i % SIDE]); // row, column
 export const FIRST = [0, 1]; // the corner, and one square to its right
@@ -13,13 +15,20 @@ export const attackers = (queens, at) => queens.filter(queen => {
 /** The empty squares that no queen attacks. */
 export const safe = queens => SQUARES.map((_, i) => i).filter(i => !queens.includes(i) && !attackers(queens, i).length);
 
+const place = i => `row ${SQUARES[i][0] + 1}, column ${SQUARES[i][1] + 1}`;
+export const TEXTS = {
+  won: 'You got there: all four queens stand. One square made the difference.',
+  corner: 'No safe square is left. A computer tried every way: from this corner, four never fit.',
+  stuck: 'No safe square is left. Take a queen back and try another way.',
+  first: 'The first queen stays where it is.',
+};
+/** by: the queens that attack the square, one or more. */
+export const attacked = by => `That square is under attack from ${by.length > 1 ? `${by.length} queens, one` : 'the queen'} in ${place(by[0])}.`;
+
 /** What the page adds to the number of queens. The first queen comes first. That the corner fails was computed, so the page says so. */
 export function says(queens) {
-  if (queens.length === SIDE) return 'You got there: all four queens stand. One square made the difference.';
-  if (safe(queens).length) return '';
-  return queens[0] === FIRST[0]
-    ? 'No safe square is left. A computer tried every way: from this corner, four never fit.'
-    : 'No safe square is left. Take a queen back and try another way.';
+  if (queens.length === SIDE) return TEXTS.won;
+  return safe(queens).length ? '' : queens[0] === FIRST[0] ? TEXTS.corner : TEXTS.stuck;
 }
 
 export function squares() {
@@ -27,9 +36,9 @@ export function squares() {
   if (!open || !box || !box.showModal) return;
   const board = box.querySelector('.board'), how = box.querySelector('.where'), move = box.querySelector('.move');
   const [news, count, end] = box.querySelector('[role=status]').children;
-  const place = i => `row ${SQUARES[i][0] + 1}, column ${SQUARES[i][1] + 1}`;
   board.innerHTML = SQUARES.map(([r, c]) => `<button type="button" class="${(r + c) % 2 ? 'b' : 'a'}">`
     + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 5L12 4l4.5 8L21 7l-2 11H5zM5 19.5h14V22H5z"/></svg></button>').join('');
+  room(box.querySelector('[role=status]'), [...Object.values(TEXTS), attacked([0]), attacked([0, 1])]);
   const cells = [...board.children];
   let queens = [FIRST[0]];
 
@@ -47,14 +56,14 @@ export function squares() {
     end.textContent = extra;
   }
   function select(i) {
-    if (i === queens[0]) return show('', 'The first queen stays where it is.');
+    if (i === queens[0]) return show('', TEXTS.first);
     if (queens.includes(i)) {
       queens = queens.filter(queen => queen !== i);
       return show(`Queen taken back from ${place(i)}. `);
     }
     const by = attackers(queens, i);
     if (by.length) {
-      const text = `That square is under attack from ${by.length > 1 ? `${by.length} queens, one` : 'the queen'} in ${place(by[0])}.`;
+      const text = attacked(by);
       return says(queens) ? show(text + ' ', says(queens), by) : show('', text, by);
     }
     queens = [...queens, i];
