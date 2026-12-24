@@ -5,6 +5,7 @@ import {
 } from 'three';
 import scenes from 'scenes';
 import {cards} from './cards.js';
+import {copies} from './copies.js';
 import plain from './plain.js';
 import {puzzle} from './puzzle.js';
 import {squares} from './squares.js';
@@ -199,6 +200,7 @@ function start(canvas, box, button, picker) {
 const quiet = (run, options) => window.requestIdleCallback ? requestIdleCallback(run, options) : setTimeout(run, 60);
 puzzle();
 squares();
+copies();
 const hero = document.querySelector('.hero');
 if (hero) {
   let follow = () => {};

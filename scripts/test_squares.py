@@ -11,17 +11,18 @@ CATALOG = json.loads((ROOT / "catalog.json").read_text())
 CARD = (ROOT / "site/cards/queens.html").read_text()
 # Runs the page's own functions on every set of up to four squares that holds a first queen, legal or not.
 ASK = """
-const {SQUARES, FIRST, attackers, safe, says} = await import(process.argv[1]);
+const {FIRST, SIDE, says} = await import(process.argv[1]);
+const {attackers, safe} = await import(process.argv[2]);
+const all = Array.from({length: SIDE * SIDE}, (_, i) => i);
 const boards = [], grow = (queens, from) => {
-  boards.push([queens, safe(queens), says(queens)]);
+  boards.push([queens, safe(queens, SIDE), says(queens)]);
   if (queens.length < 4) for (let i = from; i < 16; i++) if (i !== queens[0]) grow([...queens, i], i + 1);
 };
 FIRST.forEach(first => grow([first], 0));
-console.log(JSON.stringify({squares: SQUARES, first: FIRST, boards,
-  attacks: SQUARES.map((_, a) => SQUARES.map((_, b) => attackers([a], b).length))}));
+console.log(JSON.stringify({first: FIRST, boards, attacks: all.map(a => all.map(b => attackers([a], b, SIDE).length))}));
 """
-WON = "You got there: all four queens stand. One square made the difference."
-CORNER = "No safe square is left. A computer tried every way: from this corner, four never fit."
+WON = "You got there: all four queens stand."
+CORNER = "No safe square is left. Computed by trying every way: from this corner, four never fit."
 STUCK = "No safe square is left. Take a queen back and try another way."
 
 
@@ -36,14 +37,14 @@ def legal(queens):
 class SquaresTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        module = (ROOT / "site/scene/squares.js").as_uri()
-        cls.page = json.loads(subprocess.run(["node", "--input-type=module", "-e", ASK, module],
+        modules = [(ROOT / f"site/scene/{name}.js").as_uri() for name in ("squares", "board")]
+        cls.page = json.loads(subprocess.run(["node", "--input-type=module", "-e", ASK, *modules],
                                              check=True, capture_output=True, text=True).stdout)
         cls.squares = list(product(range(4), repeat=2))
         cls.full = [set(s) for s in combinations(cls.squares, 4) if legal(s)]
 
     def test_attacks(self):
-        self.assertEqual([tuple(s) for s in self.page["squares"]], self.squares)
+        self.assertEqual(self.page["first"], [0, 1])
         self.assertEqual(self.page["attacks"], [[int(attack(a, b)) for b in self.squares] for a in self.squares])
 
     def test_every_board(self):
@@ -77,8 +78,8 @@ class SquaresTests(unittest.TestCase):
 
     def test_computed_is_not_called_proved(self):
         """Lean did not check anything about this board, so the dialog and its messages do not name it."""
-        source = (ROOT / "site/scene/squares.js").read_text()
-        for text in (CARD, source):
+        sources = [(ROOT / f"site/scene/{name}.js").read_text() for name in ("squares", "board")]
+        for text in (CARD, *sources):
             self.assertNotRegex(text, r"(?i)\blean\b|\bproved\b|\bproof (that|of)\b|impossible|nobody can")
         self.assertIn("These numbers were computed", CARD)
         self.assertIn("The theorem on the card is about very large boards.", CARD)
@@ -86,7 +87,7 @@ class SquaresTests(unittest.TestCase):
     def test_page(self):
         page = render(CATALOG, verify=Mock())
         card = page.split('id="workshop-queens"')[1].split("</li>")[0]
-        self.assertRegex(card, r'<button class="pill try" type="button" aria-haspopup="dialog" hidden>Try it</button>')
+        self.assertRegex(card, r'<button class="pill try" type="button" aria-haspopup="dialog" data-opens="try-queens" hidden>Try it</button>')
         box = page.split('id="try-queens"')[1].split("</dialog>")[0]
         self.assertIn('role="status"', box)
         self.assertIn('<template class="data">', box)
