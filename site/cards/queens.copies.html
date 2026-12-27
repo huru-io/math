@@ -5,7 +5,7 @@
 <div class="board" role="group" aria-label="A board with five rows and five columns"></div>
 <svg class="big" role="img" hidden></svg>
 <div class="do"><button class="pill again" type="button">Start again</button><button class="pill next" type="button">Copy it four times</button></div>
-<details><summary>Computed: every full 5 by 5 board works. Why?</summary>
+<details><summary>Computed: every full 5 by 5 board works in these four places. Why?</summary>
 <p>Computed: no two of the four places share a row, a column or a diagonal. So rows and columns are easy. For the diagonals, think of your board as a tile and lay copies side by side in every direction. Computed for every full 5 by 5 board: no diagonal of this pattern meets two different queens of the tile. So two queens on one diagonal of the big board would hold the same place in their two copies. Then the two copies would lie on one diagonal too, but no two of the four places do, as computed above. Computed for both full 4 by 4 boards: some diagonal of their pattern meets two different queens of the tile.</p>
 <p>Also computed, by trying every full small board in these four places: all 10 of the 5 by 5 boards work, and both 4 by 4 boards fail.</p>
 <p>Building a big board from a small one in this way is a known method, attributed to Pólya. See W. D. Weakley, The automorphism group of the toroidal queen’s graph (2008), page 155.</p>

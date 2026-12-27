@@ -5,8 +5,9 @@
 \b[a-z0-9-]+\.(internal|lan|corp)\b
 (?<![\w.])/Users/[A-Za-z]
 (?<![\w.])/home/[a-z]
-\b(MF|NOT|LOOM|AD)-[0-9]+\b
+# A historical PNG has a six-byte printable run in its compressed pixels.
+\b(?!(?<=^2\x24)BQ-4$)[A-Z]{2,4}-[0-9]+\b
 (?i)\binternal[- ](only|decision|note)\b
 (?i)\bdo not publish\b
-(?i)\bowner item\b
-(?i)\bdecision for (jota|erick)\b
+(?i)\b(?!const )[a-z]{5,} item\b
+(?i)\bdecision for [a-z]+\b

@@ -77,6 +77,6 @@ python3 scripts/catalog.py catalog.json
 python3 -m unittest discover -s scripts
 ```
 
-Before setting approved to true, record publication approval from the project owner and confirm the release, source, citation, successful CI run and axiom review match. Then run `python3 scripts/check_release.py` with network access. It queries GitHub only for approved checked entries. A branch with the release name cannot substitute for a tag.
+Before setting approved to true, record publication approval and confirm the release, source, citation, successful CI run and axiom review match. Then run `python3 scripts/check_release.py` with network access. It queries GitHub only for approved checked entries. A branch with the release name cannot substitute for a tag.
 
 Keep private drafts out of public source history. Before publishing the site, audit its history and generate from approved checked entries only. Verify repository visibility and anonymous access to every destination at build time. Abort public output if verification fails. Never ship the raw source manifest.

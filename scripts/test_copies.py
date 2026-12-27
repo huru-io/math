@@ -41,7 +41,7 @@ class CopiesTests(unittest.TestCase):
                                              check=True, capture_output=True, text=True).stdout)
 
     def test_every_set_on_the_small_board(self):
-        """All 462 sets of queens without attack, against a search of our own that adds queens in every order."""
+        """All sets of queens without attack, against a search of our own that adds queens in every order."""
         squares = [(r, c) for r in range(5) for c in range(5)]
         level, own = {frozenset()}, {}
         while level:
@@ -59,7 +59,7 @@ class CopiesTests(unittest.TestCase):
         self.assertEqual(ends, {3: 16, 4: 32, 5: 10})
 
     def test_every_big_board(self):
-        """Attacking pairs counted from the squares, for the 10 full boards of side 5 and the 2 of side 4."""
+        """Attacking pairs counted from the squares, for every full board of side 5 or 4."""
         self.assertEqual((len(full(5)), len(full(4))), (10, 2))
         self.assertIn(self.page["places"], full(4))
         self.assertIn(self.page["small"], full(4))
@@ -86,7 +86,8 @@ class CopiesTests(unittest.TestCase):
             self.assertEqual(result["attacking_pairs"], [len(got["bad"]) for got in self.page["big"] if len(got["tile"]) == n])
 
     def test_the_reason_given(self):
-        """Under the words that every full 5 by 5 board works: what is said about diagonals of the repeated small board, and about the four places."""
+        """Check the diagonals of the repeated board and the four places."""
+        self.assertIn("works in these four places", CARD)
         def shared(tile):
             n = len(tile)
             return any((r - c - s + d) % n == 0 or (r + c - s - d) % n == 0 for (r, c), (s, d) in combinations(enumerate(tile), 2))

@@ -13,13 +13,13 @@ python3 scripts/build.py > index.html
 
 Open either HTML file locally. The private preview includes every draft and must stay private. The default build shows only the title and public question for coming-soon workshops, omits other unapproved entries and checks each eligible GitHub destination anonymously, failing on errors or redirects. The Source link appears when GitHub serves this repository anonymously. A 404 for this repository alone omits the link. Other errors stop the build. Only use output from a successful build. The generated page uses inline SVG and CSS with no remote assets. It is complete without its one script, described below.
 
-Before promoting a release, run `scripts/check_release.py` with Python 3 to resolve approved releases under `refs/tags/` (a branch alone is insufficient) and compare tags and successful build revisions via the public GitHub API. Use the run ID from the component’s `.github/workflows/ci.yml` Lean checks. The current run attempt must include exactly one job named `verify`, and it must succeed. A workflow can pass with a skipped proof job. The checker rejects runs with more than 100 jobs. Review proof evidence, rights and public visibility separately before setting approval. Publishing requires approval from the project owner. Never serve the source tree.
+Before promoting a release, run `scripts/check_release.py` with Python 3 to resolve approved releases under `refs/tags/` (a branch alone is insufficient) and compare tags and successful build revisions via the public GitHub API. Use the run ID from the component’s `.github/workflows/ci.yml` Lean checks. The current run attempt must include exactly one job named `verify`, and it must succeed. A workflow can pass with a skipped proof job. The checker rejects runs with more than 100 jobs. Review proof evidence, rights and public visibility separately before setting approval. Publishing requires approval. Never serve the source tree.
 
 ## Website image
 
 On pull requests and main pushes, Website runs the Python tests. To build the default page and audit the Linux amd64 image locally, run `RUNNER_TEMP=$(mktemp -d) sh site/build-image.sh` on a Docker host and attach the command and full output to the pull request. The build context contains only the generated index, the scene script and static server configuration. The audit pins the reviewed Dockerfile and server configuration by digest. Review both before updating those hashes. It compares exported files with the pinned nginx base, checks runtime settings, scans new and changed files for private markers and probes the read-only container on port 8080.
 
-To publish the site image, run the Website workflow manually on `main` with `publish` enabled. The publish job waits for owner approval. The job pushes the audited local image as `ghcr.io/huru-io/math-web:sha-<commit>` and checks it again by digest. The workflow performs no deployment. Review the generated page manually for sensitive content that pattern checks could miss.
+To publish the site image, run the Website workflow manually on `main` with `publish` enabled. The publish job waits for approval. The job pushes the audited local image as `ghcr.io/huru-io/math-web:sha-<commit>` and checks it again by digest. The workflow performs no deployment. Review the generated page manually for sensitive content that pattern checks could miss.
 
 ## The cards and their scenes
 
@@ -49,7 +49,7 @@ cd site/scene && npm ci --ignore-scripts && npm run build
 
 ## Brand assets
 
-The supplied Huru SVG inherits the page foreground when embedded. The accent is green. Fresh castings glow orange, then cool. Red and blue belong to the triangles workshop. Inter and Inter Tight use the Latin variable weight WOFF2 files from [Fontsource](https://github.com/fontsource/font-files/tree/29493df0bcd8724c4f566895fcd357dfb4b55044/fonts/variable) under the SIL Open Font License. The generator embeds both fonts and licenses in the page. Review the [screens and mark options](docs/screens/README.md) separately from the public build.
+The supplied Huru SVG inherits the page foreground when embedded. The accent is green. Fresh castings glow orange, then cool. Red and blue belong to the triangles workshop. Inter and Inter Tight use the Latin variable weight WOFF2 files from [Fontsource](https://github.com/fontsource/font-files/tree/29493df0bcd8724c4f566895fcd357dfb4b55044/fonts/variable) under the SIL Open Font License. The generator embeds both fonts and licenses in the page. Review the [mark options](docs/screens/README.md) separately from the public build.
 
 ## License
 
