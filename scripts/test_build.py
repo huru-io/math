@@ -23,6 +23,11 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(render(catalog(), verify=Mock()), render(catalog(DRAFT, dict(CHECKED, approved=False)), verify=Mock()))
         self.assertIn("No published workshops yet", render(catalog(), verify=Mock()))
 
+    def test_site_version_without_components(self):
+        page = render(catalog(), verify=Mock())
+        footer = page.split("<footer>")[1].split("</footer>")[0]
+        self.assertRegex(footer, r"<span>Site version v[0-9]+\.[0-9]+\.[0-9]+</span>")
+
     def test_source(self):
         link = '<a href="https://github.com/huru-io/math">Source</a>'
         self.assertIn(link, render(catalog(), verify=Mock()).split("<footer>")[1])

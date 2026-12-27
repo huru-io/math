@@ -60,7 +60,8 @@ class LeakGateTests(unittest.TestCase):
         artist = NAME + b"\0"
         exif = (b"Exif\0\0II*\0\x08\0\0\0\x01\0" +
                 struct.pack("<HHIII", 315, 2, len(artist), 26, 0) + artist)
-        jpeg = (ROOT / "docs/screens/queens-dark-1440.jpg").read_bytes()
+        # Only the JPEG markers and metadata segment matter to the byte scanner.
+        jpeg = b"\xff\xd8\xff\xd9"
         path = self.repo / "photo.jpg"
         path.write_bytes(jpeg[:2] + b"\xff\xe1" + struct.pack(">H", len(exif) + 2) + exif + jpeg[2:])
         self.commit()

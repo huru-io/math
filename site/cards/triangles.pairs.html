@@ -1,0 +1,14 @@
+<dialog class="puzzle" id="try-triangles-pairs" data-button="Count the pairs" aria-labelledby="pairs-title" aria-describedby="pairs-how">
+<div class="top"><h2 id="pairs-title">Can you make six pairs?</h2><button class="pill close" type="button">Close</button></div>
+<p id="pairs-how">Tap a letter to switch its line between red (thick) and blue (thin). Pair each red line with every blue line.</p>
+<div class="fan">
+<svg viewBox="0 0 100 100" aria-hidden="true">
+<path d="M50 50V10"/><path d="M50 50L88 38"/><path d="M50 50L74 82"/><path d="M50 50L26 82"/><path d="M50 50L12 38"/>
+<circle cx="50" cy="50" r="4"/>
+</svg>
+<button type="button">A</button><button type="button">B</button><button type="button">C</button><button type="button">D</button><button type="button">E</button>
+</div>
+<div class="pair-total" role="status" aria-atomic="true"><b></b><p></p></div>
+<p>This counts red–blue pairs at one dot, not triangles across all six dots.</p>
+<div class="do"><button type="button" class="pill again">Start again</button></div>
+</dialog>

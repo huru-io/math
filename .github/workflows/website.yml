@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Push the audited image to GHCR after owner approval
+        description: Push the audited image to GHCR after approval
         type: boolean
         default: false
 permissions:

@@ -48,7 +48,7 @@ class SquaresTests(unittest.TestCase):
         self.assertEqual(self.page["attacks"], [[int(attack(a, b)) for b in self.squares] for a in self.squares])
 
     def test_every_board(self):
-        """The boards a visitor can reach: 11 from the corner and 14 from the square beside it. What the page says on each."""
+        """Check each reachable board and its message from either starting square."""
         reached = {0: [], 1: []}
         for queens, free, text in self.page["boards"]:
             places = [self.squares[i] for i in queens]
@@ -64,7 +64,7 @@ class SquaresTests(unittest.TestCase):
         self.assertEqual(ends, {0: [3, 3, 3, 3], 1: [3, 3, 3, 4]})
 
     def test_the_counts_on_the_page(self):
-        """The table and the plain data against a count of our own over all 1,820 sets of four squares."""
+        """The table and the plain data against a count of our own over all sets of four squares."""
         self.assertEqual(len(list(combinations(self.squares, 4))), 1820)
         counts = [[sum((r, c) in board for board in self.full) for c in range(4)] for r in range(4)]
         columns = sorted([c + 1 for _, c in sorted(board)] for board in self.full)
@@ -77,7 +77,7 @@ class SquaresTests(unittest.TestCase):
         self.assertEqual(columns, [[2, 4, 1, 3], [3, 1, 4, 2]])
 
     def test_computed_is_not_called_proved(self):
-        """Lean did not check anything about this board, so the dialog and its messages do not name it."""
+        """The corner obstruction and the counts were computed without Lean."""
         sources = [(ROOT / f"site/scene/{name}.js").read_text() for name in ("squares", "board")]
         for text in (CARD, *sources):
             self.assertNotRegex(text, r"(?i)\blean\b|\bproved\b|\bproof (that|of)\b|impossible|nobody can")
