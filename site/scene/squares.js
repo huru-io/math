@@ -1,32 +1,46 @@
-// The puzzle on the queens card: four queens on a 4 × 4 board, the first one given.
-// The part above the function squares() needs no page, so scripts/test_squares.py runs it as it is.
-import {attacked, attackers, field, place, safe} from './board.js';
+// Squares are numbered from zero in row order. The table counts columns from one.
+import {attacked, attackers, CROWN, field, place, safe} from './board.js';
 import {room} from './tools.js';
 
 export const SIDE = 4;
-export const FIRST = [0, 1]; // the corner, and one square to its right
+export const FIRST = Array.from({length: SIDE * SIDE}, (_, i) => i);
 export const TEXTS = {
   won: 'You got there: all four queens stand.',
-  corner: 'No safe square is left. Computed by trying every way: from this corner, four never fit.',
   stuck: 'No safe square is left. Take a queen back and try another way.',
   first: 'The first queen stays where it is.',
+  guess: 'Can you finish from here? Choose Yes or No below the board.',
 };
 
-/** What the page adds to the number of queens. The first queen comes first. That the corner fails was computed, so the page says so. */
 export function says(queens) {
   if (queens.length === SIDE) return TEXTS.won;
-  return safe(queens, SIDE).length ? '' : queens[0] === FIRST[0] ? TEXTS.corner : TEXTS.stuck;
+  return safe(queens, SIDE).length ? '' : TEXTS.stuck;
+}
+
+const contains = (columns, i) => columns[Math.floor(i / SIDE)] === i % SIDE + 1;
+export const solutionsFor = (first, boards) => boards.filter(columns => contains(columns, first));
+
+function diagram(columns, first, index) {
+  const squares = FIRST.map(i => {
+    const shade = (Math.floor(i / SIDE) + i) % 2 ? 'b' : 'a';
+    const queen = contains(columns, i) ? `<svg viewBox="0 0 24 24"><path d="${CROWN}"/></svg>` : '';
+    return `<span class="${shade}${i === first ? ' chosen' : ''}">${queen}</span>`;
+  });
+  return `<figure class="solution"><div class="mini" aria-hidden="true">${squares.join('')}</div>
+    <figcaption>Board ${index + 1} · ${contains(columns, first) ? 'Queen here' : 'Empty here'}
+    <span class="hush">The columns from top to bottom are ${columns.join(', ')}.</span></figcaption></figure>`;
 }
 
 export function squares() {
   const open = document.querySelector('[data-opens=try-queens]'), box = document.querySelector('#try-queens');
   if (!open || !box || !box.showModal) return;
-  const how = box.querySelector('.where'), move = box.querySelector('.move'), status = box.querySelector('[role=status]');
-  const [news, count, end] = status.children, draw = field(box.querySelector('.board'), SIDE, select);
+  const find = selector => box.querySelector(selector);
+  const boards = JSON.parse(find('template.data').content.textContent).finished_boards_as_columns_by_row;
+  const status = find('[role=status]'), [news, count, end] = status.children;
+  const yes = find('.yes'), no = find('.no'), why = find('.why'), explanation = find('.explanation');
+  const board = find('.board'), draw = field(board, SIDE, select);
   room(status, [...Object.values(TEXTS), attacked([0], SIDE), attacked([0, 1], SIDE)]);
-  let queens = [FIRST[0]];
+  let queens = [], prediction = null;
 
-  /** text is only heard, extra is also seen. marked are the queens that attack the square just tried. */
   function show(text, extra = says(queens), marked = []) {
     draw(queens, marked, queens[0]);
     news.textContent = text;
@@ -34,6 +48,14 @@ export function squares() {
     end.textContent = extra;
   }
   function select(i) {
+    if (!queens.length) {
+      queens = [i];
+      yes.hidden = no.hidden = false;
+      show(`First queen in ${place(i, SIDE)}. `, TEXTS.guess);
+      yes.focus();
+      return;
+    }
+    if (prediction === null) return show('', TEXTS.guess);
     if (i === queens[0]) return show('', TEXTS.first);
     if (queens.includes(i)) {
       queens = queens.filter(queen => queen !== i);
@@ -44,24 +66,39 @@ export function squares() {
       const text = attacked(by, SIDE);
       return says(queens) ? show(text + ' ', says(queens), by) : show('', text, by);
     }
-    queens = [...queens, i];
+    queens.push(i);
     show(`Queen placed in ${place(i, SIDE)}. `);
   }
-  function start(first, text) {
-    const corner = first === FIRST[0];
-    queens = [first];
-    how.textContent = corner ? 'The first queen stays in the corner.' : 'The first queen stays beside the corner.';
-    move.textContent = corner ? 'Move the first queen one square' : 'Back to the corner';
-    show(text);
+  function predict(answer) {
+    prediction = answer;
+    yes.hidden = no.hidden = true;
+    why.hidden = false;
+    show('', `You chose ${answer ? 'Yes' : 'No'}. Try adding queens or select Show why.`);
+    board.children[queens[0]].focus();
   }
-
+  yes.addEventListener('click', () => predict(true));
+  no.addEventListener('click', () => predict(false));
+  why.addEventListener('click', () => {
+    const first = queens[0], fits = solutionsFor(first, boards).length > 0;
+    const answer = fits ? 'One finished board has a queen' : 'Neither finished board has a queen';
+    find('.verdict').textContent = `You chose ${prediction ? 'Yes' : 'No'}. ${fits === prediction ? 'You were right. ' : ''}${answer} in ${place(first, SIDE)}.`;
+    find('.pair').innerHTML = boards.map((columns, i) => diagram(columns, first, i)).join('');
+    explanation.hidden = false;
+    explanation.focus();
+    explanation.scrollIntoView({block: 'nearest'});
+  });
+  function reset() {
+    queens = [];
+    prediction = null;
+    yes.hidden = no.hidden = why.hidden = explanation.hidden = true;
+    find('details').open = false;
+    show('', 'Choose a starting square.');
+    if (box.open) board.firstElementChild.focus();
+  }
   open.addEventListener('click', () => box.showModal());
-  box.querySelector('.close').addEventListener('click', () => box.close());
-  box.querySelector('.again').addEventListener('click', () => start(queens[0], 'Back to the first queen. '));
-  move.addEventListener('click', () => queens[0] === FIRST[0]
-    ? start(FIRST[1], 'The first queen moved one square to the right. The other queens are gone. ')
-    : start(FIRST[0], 'The first queen is back in the corner. The other queens are gone. '));
+  find('.close').addEventListener('click', () => box.close());
+  find('.again').addEventListener('click', reset);
   box.addEventListener('close', () => open.focus());
-  start(FIRST[0], '');
+  reset();
   open.hidden = false;
 }

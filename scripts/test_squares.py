@@ -9,20 +9,22 @@ from build import ROOT, SCENE, render
 
 CATALOG = json.loads((ROOT / "catalog.json").read_text())
 CARD = (ROOT / "site/cards/queens.html").read_text()
+DATA = json.loads(re.search(r'<template class="data">(.*?)</template>', CARD, re.S)[1])
 # Runs the page's own functions on every set of up to four squares that holds a first queen, legal or not.
 ASK = """
-const {FIRST, SIDE, says} = await import(process.argv[1]);
+const {FIRST, SIDE, says, solutionsFor} = await import(process.argv[1]);
 const {attackers, safe} = await import(process.argv[2]);
+const solutions = JSON.parse(process.argv[3]);
 const all = Array.from({length: SIDE * SIDE}, (_, i) => i);
 const boards = [], grow = (queens, from) => {
   boards.push([queens, safe(queens, SIDE), says(queens)]);
   if (queens.length < 4) for (let i = from; i < 16; i++) if (i !== queens[0]) grow([...queens, i], i + 1);
 };
 FIRST.forEach(first => grow([first], 0));
-console.log(JSON.stringify({first: FIRST, boards, attacks: all.map(a => all.map(b => attackers([a], b, SIDE).length))}));
+const explanations = all.map(first => solutionsFor(first, solutions));
+console.log(JSON.stringify({first: FIRST, boards, explanations, attacks: all.map(a => all.map(b => attackers([a], b, SIDE).length))}));
 """
 WON = "You got there: all four queens stand."
-CORNER = "No safe square is left. Computed by trying every way: from this corner, four never fit."
 STUCK = "No safe square is left. Take a queen back and try another way."
 
 
@@ -38,46 +40,53 @@ class SquaresTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         modules = [(ROOT / f"site/scene/{name}.js").as_uri() for name in ("squares", "board")]
-        cls.page = json.loads(subprocess.run(["node", "--input-type=module", "-e", ASK, *modules],
+        solutions = json.dumps(DATA["finished_boards_as_columns_by_row"])
+        cls.page = json.loads(subprocess.run(["node", "--input-type=module", "-e", ASK, *modules, solutions],
                                              check=True, capture_output=True, text=True).stdout)
         cls.squares = list(product(range(4), repeat=2))
         cls.full = [set(s) for s in combinations(cls.squares, 4) if legal(s)]
 
     def test_attacks(self):
-        self.assertEqual(self.page["first"], [0, 1])
+        self.assertEqual(self.page["first"], list(range(16)))
         self.assertEqual(self.page["attacks"], [[int(attack(a, b)) for b in self.squares] for a in self.squares])
 
     def test_every_board(self):
-        """Check each reachable board and its message from either starting square."""
-        reached = {0: [], 1: []}
+        """Check each reachable board and its message from every starting square."""
+        reached = set()
         for queens, free, text in self.page["boards"]:
             places = [self.squares[i] for i in queens]
             if not legal(places):
                 continue  # the page never places a queen on a square under attack
             own = [i for i, s in enumerate(self.squares) if i not in queens and not any(attack(s, q) for q in places)]
             self.assertEqual(free, own, queens)
-            corner = queens[0] == 0
-            self.assertEqual(text, WON if len(queens) == 4 else "" if own else CORNER if corner else STUCK, queens)
-            reached[queens[0]].append((len(queens), bool(own)))
-        self.assertEqual({first: len(boards) for first, boards in reached.items()}, {0: 11, 1: 14})
-        ends = {first: sorted(size for size, more in boards if not more) for first, boards in reached.items()}
-        self.assertEqual(ends, {0: [3, 3, 3, 3], 1: [3, 3, 3, 4]})
+            self.assertEqual(text, WON if len(queens) == 4 else "" if own else STUCK, queens)
+            reached.add((places[0], frozenset(places)))
+        expected = {(first, frozenset(board)) for size in range(1, 5)
+                    for board in combinations(self.squares, size) if legal(board) for first in board}
+        self.assertEqual(reached, expected)
+
+    def test_explanation_for_every_first_square(self):
+        """Match the highlighted boards to an independent search for completions."""
+        expected = [[[c + 1 for _, c in sorted(board)] for board in self.full if first in board]
+                    for first in self.squares]
+        self.assertEqual(self.page["explanations"], expected)
+        self.assertEqual([len(matches) for matches in expected].count(1), 8)
+        self.assertEqual(expected.count([]), 8)
 
     def test_the_counts_on_the_page(self):
         """The table and the plain data against a count of our own over all sets of four squares."""
         self.assertEqual(len(list(combinations(self.squares, 4))), 1820)
         counts = [[sum((r, c) in board for board in self.full) for c in range(4)] for r in range(4)]
         columns = sorted([c + 1 for _, c in sorted(board)] for board in self.full)
-        data = json.loads(re.search(r'<template class="data">(.*?)</template>', CARD, re.S)[1])
-        self.assertEqual(data["finished_boards_with_a_queen_on_each_square"], counts)
-        self.assertEqual(data["finished_boards_as_columns_by_row"], columns)
+        self.assertEqual(DATA["finished_boards_with_a_queen_on_each_square"], counts)
+        self.assertEqual(DATA["finished_boards_as_columns_by_row"], columns)
         rows = re.findall(r'<tr><th scope="row">Row \d</th>(.*?)</tr>', CARD)
         self.assertEqual([[int(n) for n in re.findall(r"<td>(\d)</td>", row)] for row in rows], counts)
         self.assertIn("2, 4, 1, 3 and 3, 1, 4, 2", CARD)
         self.assertEqual(columns, [[2, 4, 1, 3], [3, 1, 4, 2]])
 
     def test_computed_is_not_called_proved(self):
-        """The corner obstruction and the counts were computed without Lean."""
+        """The board counts were computed without Lean."""
         sources = [(ROOT / f"site/scene/{name}.js").read_text() for name in ("squares", "board")]
         for text in (CARD, *sources):
             self.assertNotRegex(text, r"(?i)\blean\b|\bproved\b|\bproof (that|of)\b|impossible|nobody can")
@@ -88,10 +97,17 @@ class SquaresTests(unittest.TestCase):
         page = render(CATALOG, verify=Mock())
         card = page.split('id="workshop-queens"')[1].split("</li>")[0]
         self.assertRegex(card, r'<button class="pill try" type="button" aria-haspopup="dialog" data-opens="try-queens" hidden>Try it</button>')
+        fallback = re.search(r"<noscript>(<div class=\"square-counts\">.*?</div>)</noscript>", card, re.S)
+        self.assertIsNotNone(fallback)
+        self.assertIn(fallback[1], CARD)
+        self.assertIn("Eight of the sixteen", fallback[1])
         box = page.split('id="try-queens"')[1].split("</dialog>")[0]
         self.assertIn('role="status"', box)
         self.assertIn('<template class="data">', box)
-        for text in (WON, CORNER, STUCK):
+        for action in ("yes", "no", "again", "why"):
+            self.assertRegex(box, rf'<button\b[^>]*class="[^"]*\b{action}\b[^"]*"')
+        self.assertRegex(box, r'class="[^"]*\bexplanation\b[^"]*"')
+        for text in (WON, STUCK):
             self.assertIn(text.encode(), SCENE.read_bytes())
 
 

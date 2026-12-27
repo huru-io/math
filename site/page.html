@@ -141,9 +141,27 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .puzzle g{outline:none;cursor:pointer}.puzzle path.halo{stroke:none;stroke-width:19}
 .puzzle .near .halo{stroke:var(--rule)}.puzzle g:focus-visible .halo{stroke:var(--signal)}
 .puzzle circle{fill:var(--ink)}.puzzle text{fill:var(--paper);font-size:15px;font-weight:600;text-anchor:middle;pointer-events:none}
-/* The squares are buttons. The first queen has the accent colour; a red frame marks a queen that attacks the square just tried.
-   The sentence on the first queen has its own line and the button its own width, so nothing shifts under a finger when that queen moves. */
-.where{display:block}.move{min-width:16.5rem;justify-content:center}
+/* A red frame marks an attacker. The inset outline in both answers marks the chosen square. */
+#try-queens .pill[hidden]{display:none}
+#try-queens .do{justify-content:center}
+#try-queens .why{background:var(--ink);color:var(--paper)}
+.explanation{margin-top:1rem;border-block:1px solid var(--rule);padding:.75rem 0;scroll-margin-block:1rem}
+.explanation:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.explanation .verdict{color:var(--ink);font-weight:600}
+.explanation .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;max-width:24rem;margin:.8rem auto;text-align:center}
+.solution{margin:0}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--edge)}
+.mini span{aspect-ratio:1;display:grid;place-items:center;background:var(--tile-a)}
+.mini .b{background:var(--tile-b)}
+.mini .chosen{outline:3px solid var(--signal);outline-offset:-3px}
+.mini svg{width:68%}
+.mini path{fill:var(--queen)}
+.card noscript{grid-column:1/-1;min-width:0}
+.square-counts{max-width:100%;overflow-x:auto}
+.square-counts table{border-collapse:collapse;font-size:.875rem;margin-bottom:.6rem}
+.square-counts caption{text-align:left;color:var(--muted);padding-bottom:.4rem}
+.square-counts th,.square-counts td{padding:.25rem .35rem;border:1px solid var(--rule);text-align:center;font-weight:400}
+.square-counts th{white-space:nowrap}
 .board{display:grid;grid-template-columns:repeat(var(--side),1fr);width:min(100%,22rem,max(15rem,100svh - 24rem));margin:auto;border:1px solid var(--edge)}
 .board button{appearance:none;border:0;padding:0;aspect-ratio:1;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
 .board .a{background:var(--tile-a)}.board .b{background:var(--tile-b)}
@@ -160,8 +178,7 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .board button:focus-visible{outline:3px solid var(--signal);outline-offset:-3px}
 .puzzle summary{min-height:44px;display:flex;align-items:center;margin-top:.6rem;font-size:.875rem;cursor:pointer;text-decoration:underline;text-underline-offset:.24em}
 .puzzle summary:focus-visible{outline:3px solid var(--signal);outline-offset:-3px}
-.puzzle table{border-collapse:collapse;font-size:.875rem;margin-bottom:.6rem}.puzzle caption{text-align:left;color:var(--muted);padding-bottom:.4rem}
-.puzzle th,.puzzle td{padding:.25rem .5rem;border:1px solid var(--rule);text-align:center;font-weight:400}.puzzle th{white-space:nowrap}.puzzle .only{margin-top:.6rem}
+.puzzle .only{margin-top:.6rem}
 .empty{grid-column:1;align-self:end}
 footer{--signal:#77e2c3;background:var(--black);color:var(--white);padding:3rem 0}
 footer .foot{font-size:.94rem}
@@ -211,7 +228,7 @@ $picker
 $puzzles
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
-<div class="foot"><span>Site version v0.1.17</span></div>
+<div class="foot"><span>Site version v0.1.18</span></div>
 <div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>
