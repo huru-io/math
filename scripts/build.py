@@ -91,7 +91,12 @@ def card(row):
                      f'or peer reviewed.</span></span><span class="version">{row["release"]} · Lean {row["lean"]}</span>')
         foot = (f'<div class="foot"><div>{proof}</div><a class="explore" href="https://github.com/huru-io/{slug}" target="_blank" '
                 f'rel="noopener noreferrer">Explore<span class="hush"> {title} on GitHub, opens in a new tab</span>{OUT}</a></div>')
-    attempts = "".join(map(attempt, puzzles(row)))
+    dialogs = puzzles(row)
+    attempts = "".join(map(attempt, dialogs))
+    if slug == "queens" and reading:
+        # Share the computed table with visitors who cannot open the dialog.
+        counts = re.search(r'<div class="square-counts">.*?</div>', dialogs[0], re.S)[0]
+        reading += f'<noscript>{counts}</noscript>'
     caption = f'<figcaption>{escape(row.get("caption", ""))}{attempts}</figcaption>' if "caption" in row or attempts else ""
     return (f'<li class="card" id="workshop-{slug}" data-workshop="{slug}" data-title="{title}">'
             f'<figure>{figure(slug)}{caption}</figure>'
