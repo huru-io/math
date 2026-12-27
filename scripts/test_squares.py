@@ -12,7 +12,7 @@ CARD = (ROOT / "site/cards/queens.html").read_text()
 DATA = json.loads(re.search(r'<template class="data">(.*?)</template>', CARD, re.S)[1])
 # Runs the page's own functions on every set of up to four squares that holds a first queen, legal or not.
 ASK = """
-const {FIRST, SIDE, says, solutionsFor} = await import(process.argv[1]);
+const {FIRST, SIDE, says, solutionsFor, mirror} = await import(process.argv[1]);
 const {attackers, safe} = await import(process.argv[2]);
 const solutions = JSON.parse(process.argv[3]);
 const all = Array.from({length: SIDE * SIDE}, (_, i) => i);
@@ -22,10 +22,15 @@ const boards = [], grow = (queens, from) => {
 };
 FIRST.forEach(first => grow([first], 0));
 const explanations = all.map(first => solutionsFor(first, solutions));
-console.log(JSON.stringify({first: FIRST, boards, explanations, attacks: all.map(a => all.map(b => attackers([a], b, SIDE).length))}));
+const flips = solutions.map(cols => {
+  const original = cols.map((c, r) => r * SIDE + c - 1);
+  const flipped = mirror(original);
+  return [original, flipped, mirror(flipped)];
+});
+console.log(JSON.stringify({first: FIRST, boards, explanations, flips, attacks: all.map(a => all.map(b => attackers([a], b, SIDE).length))}));
 """
 WON = "You got there: all four queens stand."
-STUCK = "No safe square is left. Take a queen back and try another way."
+STUCK = "No safe square is left. Take a queen back or select Show why."
 
 
 def attack(a, b):
@@ -65,6 +70,15 @@ class SquaresTests(unittest.TestCase):
                     for board in combinations(self.squares, size) if legal(board) for first in board}
         self.assertEqual(reached, expected)
 
+    def test_dead_end_does_not_give_away_the_first_square(self):
+        boards = {tuple(q): (free, text) for q, free, text in self.page["boards"]}
+        for queens, can_finish in [((1, 7, 12), True), ((0, 6, 13), False)]:
+            with self.subTest(queens=queens):
+                self.assertTrue(legal([self.squares[i] for i in queens]))
+                first = self.squares[queens[0]]
+                self.assertEqual(any(first in board for board in self.full), can_finish)
+                self.assertEqual(boards[queens], ([], STUCK))
+
     def test_explanation_for_every_first_square(self):
         """Match the highlighted boards to an independent search for completions."""
         expected = [[[c + 1 for _, c in sorted(board)] for board in self.full if first in board]
@@ -72,6 +86,13 @@ class SquaresTests(unittest.TestCase):
         self.assertEqual(self.page["explanations"], expected)
         self.assertEqual([len(matches) for matches in expected].count(1), 8)
         self.assertEqual(expected.count([]), 8)
+
+    def test_flip_exchanges_the_two_solutions(self):
+        solutions = sorted(sorted(4*r+c for r, c in board) for board in self.full)
+        self.assertEqual(len(solutions), 2)
+        self.assertEqual(self.page["flips"], [[a, b, a] for a, b in (solutions, solutions[::-1])])
+        self.assertIn('class="pill flip" type="button" hidden', CARD)
+        self.assertIn(b"Flip back", SCENE.read_bytes())
 
     def test_the_counts_on_the_page(self):
         """The table and the plain data against a count of our own over all sets of four squares."""
