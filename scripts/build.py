@@ -75,8 +75,9 @@ TICK, OUT = icon("M1.5 6.5l3 3 6-7"), icon("M3 9l6-6M4 3h5v5")
 
 
 def card(row):
-    """Everything the page says about a workshop, with one link: to its repository."""
+    """Render the workshop, its optional reading and the repository link."""
     slug, title = row["id"], escape(row["title"])
+    reading = ""
     if row["status"] == "coming-soon":
         kind, body, foot = "Coming soon", f'<p class="adds">{escape(row["question"])}</p>', ""
     else:
@@ -84,6 +85,8 @@ def card(row):
         body = f'<p class="adds">{escape(row["contribution"])}</p><p>{escape(row["summary"])}</p>'
         proof = "Draft"
         if row["status"] == "checked":
+            if slug == "queens":
+                reading = (ROOT / "site/readings/queens.html").read_text(encoding="utf8").strip()
             proof = (f'<span class="proof">{TICK}Lean checked the proof<span class="hush">. This does not mean that the result is new '
                      f'or peer reviewed.</span></span><span class="version">{row["release"]} · Lean {row["lean"]}</span>')
         foot = (f'<div class="foot"><div>{proof}</div><a class="explore" href="https://github.com/huru-io/{slug}" target="_blank" '
@@ -92,7 +95,7 @@ def card(row):
     caption = f'<figcaption>{escape(row.get("caption", ""))}{attempts}</figcaption>' if "caption" in row or attempts else ""
     return (f'<li class="card" id="workshop-{slug}" data-workshop="{slug}" data-title="{title}">'
             f'<figure>{figure(slug)}{caption}</figure>'
-            f'<div class="words"><small>{kind}</small><h2>{title}</h2>{body}</div>{foot}</li>')
+            f'<div class="words"><small>{kind}</small><h2>{title}</h2>{body}</div>{reading}{foot}</li>')
 
 
 def picker(rows):

@@ -15,10 +15,21 @@ export function cards(hero, moved) {
   let current = -1, asked = -1e9, aimed = 0;
   bar.hidden = false;
 
+  // Measure the active card at its natural height, including any open reading.
+  function fit() {
+    const height = Math.ceil(list[current].getBoundingClientRect().height);
+    if (height > 0) row.style.height = height + 'px';
+  }
   function mark() {
     const now = Math.round(place());
     if (now === current) return;
+    const changing = current !== -1;
     current = now;
+    fit();
+    if (changing) {
+      // Keep the horizontal snap and keyboard focus intact.
+      row.scrollIntoView({block: 'start', inline: 'nearest', behavior: 'instant'});
+    }
     dots.forEach((dot, i) => i === now ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current'));
     // Not disabled: a button that is disabled while focused drops the keyboard reader's place.
     back.setAttribute('aria-disabled', now === 0);
@@ -44,6 +55,11 @@ export function cards(hero, moved) {
     go(to, true);
   });
   row.addEventListener('scroll', () => { mark(); moved(); }, {passive: true});
+  // Writing either scroll axis can cancel a smooth scroll on the other one.
+  // Clear vertical overflow only once the row has reached a snap point.
+  row.addEventListener('scrollend', () => {
+    if (row.scrollTop !== 0 && Math.abs(place() - current) * step() <= 1) row.scrollTop = 0;
+  });
   // A resize keeps the reader's card.
   let wide = row.clientWidth;
   new ResizeObserver(() => {
@@ -91,5 +107,7 @@ export function cards(hero, moved) {
   row.addEventListener('dragstart', event => event.preventDefault());
 
   mark();
+  const heights = new ResizeObserver(fit);
+  for (const card of list) heights.observe(card, {box: 'border-box'});
   return {ids, place};
 }

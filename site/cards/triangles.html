@@ -1,6 +1,19 @@
 <dialog class="puzzle" id="try-triangles" data-button="Try it" aria-labelledby="puzzle-title" aria-describedby="puzzle-how">
 <div class="top"><h2 id="puzzle-title">Can you get below two?</h2><button class="pill close" type="button">Close</button></div>
 <p id="puzzle-how">Select a line to switch it between red (thick) and blue (thin). Try to get as few single-colour triangles as you can. A triangle counts when its corners are dots and its three sides share a colour.</p>
+<div class="do"><button class="pill predict" type="button" aria-pressed="false">Predict from red counts</button></div>
+<div class="prediction" hidden>
+<p class="target"></p>
+<p>Switch a line. Only its two ends change their red counts. Can you tell if you’ve reached the minimum?</p>
+<div class="degrees" aria-live="polite" aria-atomic="true"></div>
+<div class="do"><button class="pill yes" type="button">At the minimum</button><button class="pill no" type="button">Above it</button></div>
+<p>Choose to reveal the triangles. Switch another line to hide them again.</p>
+<details><summary>Why the red counts decide it</summary>
+<p>On five dots there are zero single-colour triangles if and only if every dot has two red lines. On six dots there are exactly two single-colour triangles if and only if every dot has either two or three red lines.</p>
+<a href="https://github.com/huru-io/triangles/blob/v0.1.1/Triangles.lean#L195-L196">Triangles.five_zero_iff</a>
+<a href="https://github.com/huru-io/triangles/blob/v0.1.1/Triangles.lean#L253-L254">Triangles.six_eq_iff</a>
+</details>
+</div>
 <p class="count" role="status"><span class="hush"></span><b></b> <span></span></p>
 <svg viewBox="0 0 282 265" role="group" aria-label="Six dots and the 15 lines between them"></svg>
 <div class="do"><button class="pill again" type="button">Start again</button><button class="pill fewer" type="button">Take one dot away</button></div>

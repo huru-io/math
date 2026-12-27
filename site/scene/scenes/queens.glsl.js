@@ -1,9 +1,9 @@
 import {light} from '../light.js';
 
-// The board is one function of (a, b), both in [0, 1). With curl = ring = 0 it
-// is a flat square. With curl = ring = 1 it is the Clifford torus projected
-// stereographically from the 3-sphere: angles are preserved, so squares stay
-// square, and every diagonal of the board closes into a circle.
+// The board is a function of (a, b), both in [0, 1). At zero curl and ring
+// it is nearly flat. At full curl and ring it is a stereographic projection
+// of the Clifford torus. Grid lines meet at right angles, scale varies across
+// the surface, and each wrapped diagonal closes into a circle.
 export const surface = /* glsl */`
 uniform float uCurl, uRing, uSide, uTilt;
 uniform vec2 uFlow;
@@ -55,9 +55,9 @@ void main() {
   gl_Position = projectionMatrix * view;
 }`;
 
-// No two queens share a column, row or (toroidal) diagonal, so every line of
-// the board belongs to at most one queen. Four texture reads find all light
-// crossing a pixel, whatever the size of the board.
+// No two queens share a column, row or diagonal under the board's rules.
+// Diagonals wrap only for placements marked torus. Four texture reads
+// find all light crossing a pixel, whatever the size of the board.
 export const boardFragment = /* glsl */`
 ${light}
 uniform sampler2D uLines;   // x: line index, y: column, row, diagonal, anti-diagonal
