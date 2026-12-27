@@ -84,7 +84,7 @@ class PreviewTests(unittest.TestCase):
                 render(catalog(dict(row, **patch)))
 
     def test_cards(self):
-        """Each workshop is one card with everything on it and one way out: its repository, in a new tab."""
+        """Only the checked Queens reading links directly to the paper."""
         doc = json.loads((ROOT / "catalog.json").read_text())
         for rows in (doc["components"], [CHECKED, dict(CHECKED, id="beta", title="Beta")]):
             page = render(catalog(*rows), verify=Mock())
@@ -93,17 +93,37 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(sorted(cards), sorted(row["id"] for row in rows))
             for row in rows:
                 text = page.split(f'id="workshop-{row["id"]}"')[1].split("</li>")[0]
-                self.assertEqual(re.findall(r'<a [^>]*>', text), [
-                    f'<a class="explore" href="https://github.com/huru-io/{row["id"]}" target="_blank" rel="noopener noreferrer">'])
+                links = [f'<a class="explore" href="https://github.com/huru-io/{row["id"]}" target="_blank" rel="noopener noreferrer">']
+                if row["id"] == "queens" and row["status"] == "checked":
+                    links.insert(0, '<a href="https://github.com/huru-io/queens/releases/download/v0.2.2/bounds.pdf">')
+                self.assertEqual(re.findall(r'<a [^>]*>', text), links)
                 self.assertIn(f'<span class="hush"> {escape(row["title"])} on GitHub, opens in a new tab</span>', text)
                 for name in ("kind", "contribution", "title", "summary", "release", "lean"):
                     self.assertIn(escape(row[name]), text)
                 self.assertIn("Lean checked the proof<span class=\"hush\">. This does not mean that the result is new", text)
                 self.assertIn("<figure><svg", text)
 
+    def test_five_steps(self):
+        page = render(json.loads((ROOT / "catalog.json").read_text()), verify=Mock())
+        start = '<details class="guarantee"><summary>How the guarantee works in five steps</summary>'
+        self.assertEqual(page.replace("\n", "").count(start), 1)
+        card = page.split('id="workshop-queens"')[1].split("</li>")[0]
+        intro, rest = card.split('<details class="guarantee">')
+        reading, foot = rest.split("</details>")
+        self.assertIn("11.23095%", intro)
+        self.assertEqual(re.findall(r'<span class="version">([^<]+)</span>', card),
+                         ["v0.2.2 · Lean v4.35.0"])
+        self.assertIn('href="https://github.com/huru-io/queens/releases/download/v0.2.2/bounds.pdf">paper (PDF, v0.2.2)</a>', reading)
+        self.assertIn('class="explore"', foot)
+        self.assertEqual(re.findall(r"<h3>(\d)\.", reading), list("12345"))
+        self.assertIn("Checked in Lean and by hand", reading)
+        self.assertIn("Lemma 2.1, proved by hand", reading)
+        self.assertNotIn(start, render(catalog(dict(DRAFT, id="queens")), private=True).replace("\n", ""))
+
     def test_cards_replace_the_list(self):
         page = render(json.loads((ROOT / "catalog.json").read_text()), verify=Mock())
-        self.assertNotRegex(page, r"Components|Workshops ↓|<section|<ol|COMING SOON|<h3")
+        outside = re.sub(r'<details class="guarantee">.*?</details>', '', page, flags=re.S)
+        self.assertNotRegex(outside, r"Components|Workshops ↓|<section|<ol|COMING SOON|<h3")
         for anchor in re.findall(r'href="#([^"]+)"', page):
             self.assertIn(f'id="{anchor}"', page)
         ids = re.findall(r'\sid="([^"]+)"', page)

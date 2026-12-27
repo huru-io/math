@@ -64,6 +64,20 @@ small,figcaption{font-size:.875rem;color:var(--muted)}
 .cards:focus-visible{outline:3px solid var(--signal);outline-offset:-3px;border-radius:var(--radius-md)}
 .card{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template:auto 1fr/8.5rem 1fr;gap:.75rem 1.4rem;padding:1.15rem 1.25rem 1rem}
 .card figure{grid-row:span 2}
+.card:has(.guarantee){grid-template-rows:auto auto 1fr}
+.cards{align-items:flex-start;overflow-y:hidden;overflow-anchor:none}
+.card:has(.guarantee) figure{grid-row:auto}
+.card:has(.guarantee) .foot,.guarantee{grid-column:1/-1}
+.guarantee{min-width:0;align-self:start;border-block:1px solid var(--rule);cursor:auto}
+.guarantee summary{cursor:pointer;min-height:44px;padding:.75rem .25rem;font-size:.9rem;font-weight:550}
+.guarantee summary::marker{color:var(--signal)}
+.guarantee summary:focus-visible{outline:3px solid var(--signal);outline-offset:-3px}
+.guarantee[open]{background:var(--paper);padding-bottom:1rem}
+.guarantee h3,.hero .card .guarantee p{padding-inline:.5rem}
+.guarantee h3{margin-top:1.25rem;font-size:1rem;line-height:1.35}
+.guarantee h3 span{display:block;font-size:.8rem;color:var(--signal);font-weight:500;margin-top:.2rem}
+.hero .card .guarantee p{color:var(--ink);font-size:.9375rem;line-height:1.55}
+.guarantee a{display:inline;color:var(--signal)}
 .card figure svg{width:100%;display:block}.card .mark{padding:18%;fill:currentColor}
 figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .hero .card p{font-size:.875rem;line-height:1.42;margin-top:.45rem;max-width:none}
@@ -109,6 +123,15 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .puzzle::backdrop{background:#000a}
 .puzzle .top{padding-top:1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.5rem}.puzzle .close{flex:none}.puzzle .do{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.6rem}
 .puzzle p{font-size:.875rem;line-height:1.42;color:var(--muted)}
+.prediction{padding-block:.75rem;border-bottom:1px solid var(--rule)}
+.prediction .target{font-weight:600;color:var(--ink)}
+.prediction .degrees{display:flex;gap:.35rem;margin-top:.6rem;flex-wrap:wrap}
+.degrees span{flex:1 0 2.6rem;text-align:center;background:var(--panel);border-radius:var(--radius-sm);font-size:.8rem;padding:.35rem 0}
+.degrees b{display:block;font-size:1rem;color:var(--red)}
+.prediction a{display:flex;font-size:.875rem}
+.prediction .do{margin-bottom:.5rem}
+.predict[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.prediction [aria-disabled=true]{color:var(--muted);cursor:default}
 /* The script puts unseen copies of the possible texts behind the message, and of the longest list behind the list of triangles.
    Their room is kept, so the drawing stays where it is when message and list change. */
 .puzzle .count{position:sticky;top:0;z-index:1;background:var(--paper);font-size:1rem;padding:.5rem 0 .4rem;color:var(--ink);display:grid}.puzzle .count>*{grid-area:2/1}.puzzle .count b{grid-area:1/1}.puzzle .room{visibility:hidden}.puzzle .found{margin-top:.6rem;display:grid}.puzzle .found>*{grid-area:1/1}
@@ -164,6 +187,7 @@ header{font-size:.8rem;gap:.3rem;padding:.75rem 0}
 .motion span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 h1{font-size:12.4vw;margin:.6rem 0}
 .card{grid-template:auto auto 1fr/1fr;gap:.9rem;padding:1rem}
+.card:has(.guarantee){grid-template-rows:auto auto auto 1fr}
 .card figure{grid-row:auto;display:flex;align-items:center;gap:1rem}
 .card figure svg{width:6.4rem;flex:none}
 .card .foot{grid-column:1}
@@ -187,7 +211,7 @@ $picker
 $puzzles
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
-<div class="foot"><span>Site version v0.1.15</span></div>
+<div class="foot"><span>Site version v0.1.17</span></div>
 <div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>

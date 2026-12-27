@@ -9,11 +9,14 @@ from build import ROOT, SCENE, render
 CATALOG = json.loads((ROOT / "catalog.json").read_text())
 # Runs the page's own functions. Bit i of a colouring says whether line i is red.
 ASK = """
-const {LINES, START, ENDS, single, nearest} = await import(process.argv[1]);
+const {LINES, START, ENDS, single, nearest, degrees, atMinimum} = await import(process.argv[1]);
+const wins = n => Array.from({length: 1 << (n*(n-1)/2)}, (_, c) =>
+  atMinimum(degrees(LINES.slice(0,n*(n-1)/2).map((_,i) => Boolean(c >> i & 1)),n)));
 const found = c => single(LINES.map((_, i) => Boolean(c >> i & 1)));
 const start = START.reduce((sum, red, i) => sum + (red << i), 0);
 console.log(JSON.stringify({
   lines: LINES, start, ends: ENDS, triangles: found(start),
+  wins5: wins(5), wins6: wins(6),
   counts: Array.from({length: 1 << LINES.length}, (_, c) => found(c).length),
   five: Array.from({length: 1 << 10}, (_, c) => single(LINES.slice(0, 10).map((_, i) => Boolean(c >> i & 1))).length),
   picked: [6, 5].map(size => Array.from({length: 266}, (_, y) => Array.from({length: 283}, (_, x) => nearest(x, y, size)))),
@@ -45,6 +48,13 @@ class PuzzleTests(unittest.TestCase):
         self.assertEqual(len(self.page["triangles"]), 6)
         steps = min(bin(start ^ c).count("1") for c, count in enumerate(counts) if count == 2)
         self.assertEqual(steps, 4)
+
+    def test_predictions(self):
+        self.assertEqual(self.page["wins5"], [n == 0 for n in self.page["five"]])
+        self.assertEqual(self.page["wins6"], [n == 2 for n in self.page["counts"]])
+        page = render(CATALOG, verify=Mock())
+        for theorem, lines in [("five_zero_iff", "195-L196"), ("six_eq_iff", "253-L254")]:
+            self.assertIn(f'Triangles.lean#L{lines}">Triangles.{theorem}</a>', page)
 
     def test_every_line_can_be_picked(self):
         for size, places in zip((6, 5), self.page["picked"]):

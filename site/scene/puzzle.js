@@ -15,6 +15,16 @@ export const START = [...'brbrrrbbbrbrbrb'].map(letter => letter === 'r'); // si
 export const single = red => TRIANGLES.filter(([a, b, c]) =>
   red[side(a, b)] === red[side(b, c)] && red[side(b, c)] === red[side(a, c)]);
 
+export function degrees(red, size) {
+  const values = Array(size).fill(0);
+  red.forEach((isRed, i) => {
+    if (isRed) for (const dot of LINES[i]) values[dot]++;
+  });
+  return values;
+}
+
+export const atMinimum = values => values.every(d => d === 2 || (values.length === 6 && d === 3));
+
 /** The line closest to a point, or -1 on a dot, where the lines meet, and far from every line. */
 export function nearest(x, y, size = DOTS.length) {
   if (DOTS.slice(0, size).some(([u, v]) => Math.hypot(x - u, y - v) < RADIUS)) return -1;
@@ -49,10 +59,21 @@ export function puzzle() {
   room(box.querySelector('[role=status]'), Object.values(ENDS).flatMap(Object.values));
   const list = box.querySelector('.found span');
   room(list.parentNode, [TRIANGLES.map(dots => `${name(dots)} blue`).join(', ')]); // the longest list there is
-  let red, size = DOTS.length;
+  const predict = box.querySelector('.predict'), panel = box.querySelector('.prediction');
+  const yes = panel.querySelector('.yes'), no = panel.querySelector('.no');
+  let red, size = DOTS.length, guessing = false, revealed = false;
 
-  function show(text) {
+  function show(text, verdict = '') {
     const found = single(red), kind = ([a, b]) => colour(red[side(a, b)]);
+    const masked = guessing && !revealed;
+    if (guessing) {
+      panel.querySelector('.target').textContent = size === 5
+        ? 'For zero single-colour triangles, aim for two red lines at every dot.'
+        : 'For two single-colour triangles, aim for two or three red lines at each dot.';
+      panel.querySelector('.degrees').innerHTML = degrees(red, size)
+        .map((d, i) => `<span>Dot ${i+1} <b>${d} red</b></span>`).join('');
+      for (const button of [yes, no]) button.setAttribute('aria-disabled', String(revealed));
+    }
     red.forEach((_, i) => {
       const line = lines[i];
       line.setAttribute('class', colour(red[i]));
@@ -60,17 +81,38 @@ export function puzzle() {
     });
     // The more there are, the fainter each one, so the lines keep a contrast of 3 to 1 on any pile of them.
     panes.setAttribute('fill-opacity', Math.min(.14, .42 / found.length));
-    panes.innerHTML = found.map(dots => `<path class="${kind(dots)}" d="${path(dots)}Z"/>`).join('');
+    panes.innerHTML = masked ? '' : found.map(dots => `<path class="${kind(dots)}" d="${path(dots)}Z"/>`).join('');
     news.textContent = text;
-    count.textContent = `${found.length} single-colour triangle${found.length === 1 ? '' : 's'}.`;
+    if (masked) {
+      count.textContent = 'Counter hidden';
+      end.textContent = list.textContent = '';
+      return;
+    }
+    count.textContent = `${verdict}${found.length} single-colour triangle${found.length === 1 ? '' : 's'}.`;
     end.textContent = ENDS[size][found.length] ?? '';
     list.textContent = found.map(dots => `${name(dots)} ${kind(dots)}`).join(', ');
   }
   function flip(i) {
+    revealed = false;
     red[i] = !red[i];
     show(`Line ${name(LINES[i])} is now ${colour(red[i])}. `);
   }
-  function restart(text) { red = START.slice(0, size * (size - 1) / 2); show(text); }
+  function restart(text) { revealed = false; red = START.slice(0, size * (size - 1) / 2); show(text); }
+  predict.addEventListener('click', () => {
+    guessing = !guessing;
+    revealed = false;
+    panel.hidden = !guessing;
+    predict.setAttribute('aria-pressed', String(guessing));
+    show(guessing ? 'Prediction mode. ' : 'Counter restored. ');
+  });
+  function answer(guess) {
+    if (!guessing || revealed) return;
+    revealed = true;
+    const win = atMinimum(degrees(red, size));
+    show('', guess === win ? 'Correct. ' : 'Not quite. ');
+  }
+  yes.addEventListener('click', () => answer(true));
+  no.addEventListener('click', () => answer(false));
   function resize(to, text) {
     size = to;
     const all = size === DOTS.length;

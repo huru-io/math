@@ -1,0 +1,14 @@
+<details class="guarantee">
+<summary>How the guarantee works in five steps</summary>
+<p>Someone places queens on an <em>n</em> × <em>n</em> board. No two queens share a row, column or diagonal. How many queens can they place while you’re still sure to reach <em>n</em> without moving any of theirs?</p>
+<h3>1. Start with what was known</h3>
+<p>For large boards, Glock, Munhá Correia and Sudakov proved that any such start with at most <em>n</em>/60 queens can be finished. As the <a href="https://github.com/huru-io/queens/releases/download/v0.2.2/bounds.pdf">paper (PDF, v0.2.2)</a> recounts, Eitelmann’s unpublished thesis reports <em>n</em>/52. Nielsen showed that the guarantee falls below 21.6% of <em>n</em>. The Queens paper sharpens these bounds. The exact limit remains open.</p>
+<h3>2. Split a queen into shares <span>Checked in Lean</span></h3>
+<p>Cross out every square the starting queens attack. Spread exactly one queen’s worth of weight across the safe squares of each empty row. Each empty column must also get exactly one queen’s worth. Keep each square’s share small and each diagonal’s total a little below one.</p>
+<h3>3. Fit the shares to the start <span>Checked in Lean</span></h3>
+<p>For easier counting, the proof uses a slightly larger board whose edges wrap around. Give each surviving line a number. On each square whose four lines survive, add their numbers to get its raw weight. Then scale all the weights together. Other squares get zero. The proof separates patterns of blocked lines into waves, like tones in a chord. The blocked lines can’t match too many waves strongly at once. That leaves enough room to balance the weights.</p>
+<h3>4. Place whole queens <span>Checked in Lean</span></h3>
+<p>Back on the original board, save some diagonals for later. The weights guide placements that fill nearly every empty row. Then swap three newly placed queens for four using the reserve. Each swap fills one more row. This works for <strong>every legal start up to 11.23095% of <em>n</em></strong> on sufficiently large boards. The proof gives no starting size.</p>
+<h3>5. Find a start that fails <span>Checked in Lean and by hand</span></h3>
+<p>From <em>n</em> = 61,030,304 onward, a central pattern of fewer than 21.1966% of <em>n</em> queens leaves too little diagonal capacity even for rational shares (fractions of whole numbers). Lean checks this obstruction. Lemma 2.1, proved by hand, shows that if arbitrary real weights worked, rational ones would too. Whole queens already count as rational shares.</p>
+</details>
