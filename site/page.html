@@ -88,6 +88,22 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .hush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .try{margin-top:.6rem;line-height:1.2;text-align:left}.try[hidden]{visibility:hidden}
 .try[data-opens="try-queens-copies"]{padding-inline:.5rem;width:max-content;max-width:100%}
+.try[data-opens="try-triangles-pairs"]{padding-inline:.5rem;max-width:100%}
+.fan{position:relative;width:min(100%,18rem);aspect-ratio:1;margin:1rem auto 0}
+.fan svg{height:100%;max-height:none}
+.fan path.spoke{fill:none;stroke-width:1.3}
+.fan path.spoke.red{stroke:var(--red);stroke-width:3}
+.fan path.spoke.blue{stroke:var(--blue)}
+.fan button{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;background:var(--paper);color:var(--ink);font:600 1rem Inter,sans-serif;cursor:pointer;border-radius:50%;border:2px solid var(--blue)}
+.fan button[data-colour=red]{border:5px solid var(--red)}
+.fan button:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+.fan button:nth-of-type(1){left:50%;top:10%}
+.fan button:nth-of-type(2){left:88%;top:38%}
+.fan button:nth-of-type(3){left:74%;top:82%}
+.fan button:nth-of-type(4){left:26%;top:82%}
+.fan button:nth-of-type(5){left:12%;top:38%}
+.pair-total{text-align:center;font-variant-numeric:tabular-nums;margin-bottom:1rem}
+.pair-total p{min-height:2.84em;margin-top:.25rem}
 /* No padding on top: the status line sticks to the edge, and nothing shows above it. */
 .puzzle{scroll-padding-top:8.5rem;margin:auto;width:min(100% - 1rem,34rem);max-width:none;max-height:calc(100dvh - 1rem);overflow:auto;overscroll-behavior:contain;padding:0 1rem 1rem;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius-md)}
 .puzzle::backdrop{background:#000a}
@@ -171,7 +187,7 @@ $picker
 $puzzles
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
-<div class="foot"><span>Site version v0.1.14</span></div>
+<div class="foot"><span>Site version v0.1.15</span></div>
 <div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>
