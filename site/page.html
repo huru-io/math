@@ -144,6 +144,10 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 /* A red frame marks an attacker. The inset outline in both answers marks the chosen square. */
 #try-queens .pill[hidden]{display:none}
 #try-queens .do{justify-content:center}
+/* Keep both button widths when the solution flips, even on a wrapped row. */
+#try-queens .flip{display:grid}
+#try-queens .flip span{grid-area:1/1}
+#try-queens .flip:not([hidden]) + .why[hidden]{display:flex;visibility:hidden}
 #try-queens .why{background:var(--ink);color:var(--paper)}
 .explanation{margin-top:1rem;border-block:1px solid var(--rule);padding:.75rem 0;scroll-margin-block:1rem}
 .explanation:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
@@ -228,7 +232,7 @@ $picker
 $puzzles
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
-<div class="foot"><span>Site version v0.1.19</span></div>
+<div class="foot"><span>Site version v0.1.20</span></div>
 <div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>
