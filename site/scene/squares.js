@@ -6,7 +6,8 @@ export const SIDE = 4;
 export const FIRST = Array.from({length: SIDE * SIDE}, (_, i) => i);
 export const TEXTS = {
   won: 'You got there: all four queens stand.',
-  stuck: 'No safe square is left. Take a queen back and try another way.',
+  mirrored: 'Flip a solution left to right and it still works. This is the other of the two solutions.',
+  stuck: 'No safe square is left. Take a queen back or select Show why.',
   first: 'The first queen stays where it is.',
   guess: 'Can you finish from here? Choose Yes or No below the board.',
 };
@@ -18,6 +19,7 @@ export function says(queens) {
 
 const contains = (columns, i) => columns[Math.floor(i / SIDE)] === i % SIDE + 1;
 export const solutionsFor = (first, boards) => boards.filter(columns => contains(columns, first));
+export const mirror = queens => queens.map(i => i + SIDE - 1 - 2 * (i % SIDE));
 
 function diagram(columns, first, index) {
   const squares = FIRST.map(i => {
@@ -38,16 +40,25 @@ export function squares() {
   const status = find('[role=status]'), [news, count, end] = status.children;
   const yes = find('.yes'), no = find('.no'), why = find('.why'), explanation = find('.explanation');
   const board = find('.board'), draw = field(board, SIDE, select);
+  const flip = find('.flip');
   room(status, [...Object.values(TEXTS), attacked([0], SIDE), attacked([0, 1], SIDE)]);
-  let queens = [], prediction = null;
+  let queens = [], prediction = null, mirrored = false;
 
   function show(text, extra = says(queens), marked = []) {
-    draw(queens, marked, queens[0]);
+    flip.hidden = queens.length !== SIDE;
+    flip.textContent = mirrored ? 'Flip back' : 'Flip left to right';
+    why.hidden = mirrored || prediction === null;
+    draw(mirrored ? mirror(queens) : queens, marked, mirrored ? -1 : queens[0]);
     news.textContent = text;
     count.textContent = `${queens.length} of ${SIDE} queens.`;
     end.textContent = extra;
   }
   function select(i) {
+    if (mirrored) {
+      show('', 'Flip back to change your board.');
+      flip.focus();
+      return;
+    }
     if (!queens.length) {
       queens = [i];
       yes.hidden = no.hidden = false;
@@ -72,12 +83,18 @@ export function squares() {
   function predict(answer) {
     prediction = answer;
     yes.hidden = no.hidden = true;
-    why.hidden = false;
     show('', `You chose ${answer ? 'Yes' : 'No'}. Try adding queens or select Show why.`);
     board.children[queens[0]].focus();
   }
   yes.addEventListener('click', () => predict(true));
   no.addEventListener('click', () => predict(false));
+  flip.addEventListener('click', () => {
+    mirrored = !mirrored;
+    explanation.hidden = true;
+    const view = mirrored ? mirror(queens) : queens;
+    const columns = [...view].sort((a, b) => a - b).map(i => i % SIDE + 1);
+    show(`Columns from top to bottom: ${columns.join(', ')}. `, mirrored ? TEXTS.mirrored : TEXTS.won);
+  });
   why.addEventListener('click', () => {
     const first = queens[0], fits = solutionsFor(first, boards).length > 0;
     const answer = fits ? 'One finished board has a queen' : 'Neither finished board has a queen';
@@ -88,6 +105,7 @@ export function squares() {
     explanation.scrollIntoView({block: 'nearest'});
   });
   function reset() {
+    mirrored = false;
     queens = [];
     prediction = null;
     yes.hidden = no.hidden = why.hidden = explanation.hidden = true;
