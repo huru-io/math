@@ -70,16 +70,25 @@ export function cards(hero, moved) {
   }).observe(row);
 
   // Fingers swipe the row natively. A mouse drags it, and a finger may also swipe over the background.
-  let grip = null;
+  let grip = null, release = null;
+  const clearRelease = () => { release = null; };
+  addEventListener('pointerdown', clearRelease, true);
+  addEventListener('keydown', clearRelease, true);
   hero.addEventListener('pointerdown', event => {
+    if (grip && event.pointerId !== grip.id) return;
+    // The same pointer may have been released outside the window.
+    if (grip) {
+      grip = null;
+      row.classList.remove('held');
+    }
     const inside = row.contains(event.target), touch = event.pointerType === 'touch';
     if (event.button || touch === inside || event.target.closest('button')) return;
-    grip = {id: event.pointerId, x: event.clientX, from: row.scrollLeft, card: near(), inside, moved: 0, when: event.timeStamp};
+    grip = {id: event.pointerId, x: event.clientX, from: row.scrollLeft, card: near(), inside, moved: null, when: event.timeStamp};
   });
   addEventListener('pointermove', event => {
     if (!grip || event.pointerId !== grip.id) return;
     const by = event.clientX - grip.x;
-    if (!grip.moved) {
+    if (grip.moved === null) {
       if (Math.abs(by) < 7) return;
       row.classList.add('held');
       getSelection()?.removeAllRanges();
@@ -92,7 +101,8 @@ export function cards(hero, moved) {
     if (!grip || event.pointerId !== grip.id) return;
     const {moved: by, card, when} = grip, flick = Math.abs(by) > 30 && event.timeStamp - when < 350;
     grip = null;
-    if (!by) return;
+    if (by === null) return; // Zero means a drag came back to its starting point.
+    if (event.type === 'pointerup') release = {id: event.pointerId, until: performance.now() + 100};
     const to = flick || Math.abs(place() - card) > .3 ? card - Math.sign(by) : card;
     go(to);
     // Snapping returns once the row has arrived, or it would jump there.
@@ -102,8 +112,13 @@ export function cards(hero, moved) {
   };
   addEventListener('pointerup', drop);
   addEventListener('pointercancel', drop);
-  // The end of a drag is not a click on the link under it.
-  row.addEventListener('click', event => { if (row.classList.contains('held')) event.preventDefault(); }, true);
+  // Only the drag's own click. Keyboard and assistive clicks have zero detail.
+  row.addEventListener('click', event => {
+    if (!release || event.detail === 0 || performance.now() >= release.until) return;
+    if (event.pointerId != null && event.pointerId !== release.id) return;
+    clearRelease();
+    event.preventDefault();
+  }, true);
   row.addEventListener('dragstart', event => event.preventDefault());
 
   mark();

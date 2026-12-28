@@ -41,12 +41,13 @@ export function squares() {
   const yes = find('.yes'), no = find('.no'), why = find('.why'), explanation = find('.explanation');
   const board = find('.board'), draw = field(board, SIDE, select);
   const flip = find('.flip');
+  room(flip, ['Flip left to right', 'Flip back']);
   room(status, [...Object.values(TEXTS), attacked([0], SIDE), attacked([0, 1], SIDE)]);
   let queens = [], prediction = null, mirrored = false;
 
   function show(text, extra = says(queens), marked = []) {
     flip.hidden = queens.length !== SIDE;
-    flip.textContent = mirrored ? 'Flip back' : 'Flip left to right';
+    flip.firstElementChild.textContent = mirrored ? 'Flip back' : 'Flip left to right';
     why.hidden = mirrored || prediction === null;
     draw(mirrored ? mirror(queens) : queens, marked, mirrored ? -1 : queens[0]);
     news.textContent = text;
