@@ -12,7 +12,7 @@ CARD = (ROOT / "site/cards/queens.html").read_text()
 DATA = json.loads(re.search(r'<template class="data">(.*?)</template>', CARD, re.S)[1])
 # Runs the page's own functions on every set of up to four squares that holds a first queen, legal or not.
 ASK = """
-const {FIRST, SIDE, says, solutionsFor, mirror} = await import(process.argv[1]);
+const {FIRST, SIDE, says, solutionsFor, mirror, startDiagram} = await import(process.argv[1]);
 const {attackers, safe} = await import(process.argv[2]);
 const solutions = JSON.parse(process.argv[3]);
 const all = Array.from({length: SIDE * SIDE}, (_, i) => i);
@@ -27,7 +27,7 @@ const flips = solutions.map(cols => {
   const flipped = mirror(original);
   return [original, flipped, mirror(flipped)];
 });
-console.log(JSON.stringify({first: FIRST, boards, explanations, flips, attacks: all.map(a => all.map(b => attackers([a], b, SIDE).length))}));
+console.log(JSON.stringify({first: FIRST, maps: all.map(i => startDiagram(solutions, i)), boards, explanations, flips, attacks: all.map(a => all.map(b => attackers([a], b, SIDE).length))}));
 """
 WON = "You got there: all four queens stand."
 STUCK = "No safe square is left. Take a queen back or select Show why."
@@ -86,6 +86,22 @@ class SquaresTests(unittest.TestCase):
         self.assertEqual(self.page["explanations"], expected)
         self.assertEqual([len(matches) for matches in expected].count(1), 8)
         self.assertEqual(expected.count([]), 8)
+
+    def test_all_eight_starts(self):
+        """Each number names the right board. Even an empty first square stays outlined."""
+        self.assertIn('<details class="starts"><summary>Show all eight starts</summary>', CARD)
+        self.assertEqual(len(self.page["maps"]), 16)
+        for first, diagram in enumerate(self.page["maps"]):
+            with self.subTest(first=first):
+                cells = re.findall(r'<span class="([ab])( chosen)?">([12]?)</span>', diagram)
+                expected = [next((str(i) for i, board in enumerate(self.full, 1) if place in board), "")
+                            for place in self.squares]
+                self.assertEqual([n for _, _, n in cells], expected)
+                self.assertEqual([i for i, (_, chosen, _) in enumerate(cells) if chosen], [first])
+                self.assertEqual([shade for shade, _, _ in cells], ["ab"[(r+c) % 2] for r, c in self.squares])
+                for row in range(4):
+                    labels = [f"column {c+1} on Board {n}" for c, n in enumerate(expected[4*row:4*row+4]) if n]
+                    self.assertIn(f"Row {row+1}: " + ", ".join(labels) + ".", diagram)
 
     def test_flip_exchanges_the_two_solutions(self):
         solutions = sorted(sorted(4*r+c for r, c in board) for board in self.full)

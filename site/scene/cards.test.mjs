@@ -229,3 +229,42 @@ test('same mouse can press again after a lost release', t => {
   g.settled();
   assert.equal(g.blocked(), false);
 });
+
+test('a mouse drag captures the row only after crossing the threshold', t => {
+  const g = gesture(t, 'mouse'), captures = [];
+  g.row.setPointerCapture = id => captures.push(id);
+  g.down();
+  g.events.pointermove(g.at(116));
+  assert.deepEqual(captures, []);
+  g.events.pointermove(g.at(100));
+  g.finish();
+  assert.deepEqual(captures, [1]);
+});
+
+test('lost mouse capture frees the background for a touch drag', t => {
+  const g = gesture(t, 'mouse');
+  g.start();
+  g.row.events.lostpointercapture?.({pointerId: 1, target: g.row, timeStamp: 500});
+  const touch = {...g.at(120), pointerType: 'touch', pointerId: 2, target: g.hero};
+  g.down(touch);
+  g.events.pointermove({...touch, clientX: 60});
+  g.events.pointerup({...touch, clientX: 60, type: 'pointerup', timeStamp: 80});
+  assert.equal(g.row.scrollLeft, 320);
+});
+
+test('card navigation leaves keys on links and summaries alone', t => {
+  const g = gesture(t);
+  const summary = {tagName: 'SUMMARY'};
+  const contains = g.row.contains;
+  g.row.contains = target => target === summary || contains(target);
+  for (const target of [g.link, summary]) {
+    for (const key of ['Home', 'End', 'ArrowRight', 'ArrowLeft']) {
+      g.picker.events.keydown({target, key, preventDefault() { assert.fail(key); }});
+      assert.equal(g.row.scrollLeft, 0);
+    }
+  }
+  let handled = false;
+  g.picker.events.keydown({target: g.row, key: 'End', preventDefault() { handled = true; }});
+  assert.ok(handled);
+  assert.equal(g.row.scrollLeft, 320);
+});

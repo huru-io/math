@@ -48,6 +48,7 @@ export function cards(hero, moved) {
   next.addEventListener('click', () => go(near() + 1, true));
   dots.forEach((dot, i) => dot.addEventListener('click', () => go(i, true)));
   box.addEventListener('keydown', event => {
+    if (event.target !== row && row.contains(event.target)) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const to = {ArrowLeft: near() - 1, ArrowRight: near() + 1, Home: 0, End: list.length - 1}[event.key];
     if (to === undefined) return;
@@ -90,6 +91,12 @@ export function cards(hero, moved) {
     const by = event.clientX - grip.x;
     if (grip.moved === null) {
       if (Math.abs(by) < 7) return;
+      // Capture only after a drag begins. A normal press still clicks the link.
+      // With capture, the release and its click target the row, even over a link.
+      if (grip.inside && row.setPointerCapture) {
+        try { row.setPointerCapture(grip.id); }
+        catch (error) { if (error.name !== 'NotFoundError') throw error; }
+      }
       row.classList.add('held');
       getSelection()?.removeAllRanges();
     }
@@ -110,6 +117,13 @@ export function cards(hero, moved) {
     if (calm.matches || Math.abs(place() - clamp(to, 0, list.length - 1)) < .01) settle();
     else { row.addEventListener('scrollend', settle, {once: true}); setTimeout(settle, 900); }
   };
+  // A mouse can leave the window before the browser sends pointerup.
+  row.addEventListener('lostpointercapture', event => {
+    if (event.target === row && grip?.inside) drop(event);
+  });
+  addEventListener('blur', () => {
+    if (grip?.inside) drop({pointerId: grip.id, type: 'blur', timeStamp: performance.now()});
+  });
   addEventListener('pointerup', drop);
   addEventListener('pointercancel', drop);
   // Only the drag's own click. Keyboard and assistive clicks have zero detail.

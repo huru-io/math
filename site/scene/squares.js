@@ -21,6 +21,20 @@ const contains = (columns, i) => columns[Math.floor(i / SIDE)] === i % SIDE + 1;
 export const solutionsFor = (first, boards) => boards.filter(columns => contains(columns, first));
 export const mirror = queens => queens.map(i => i + SIDE - 1 - 2 * (i % SIDE));
 
+// A number links a starting square to one of the two disjoint solutions.
+export function startDiagram(boards, first) {
+  const labels = Array.from({length: SIDE}, () => []);
+  const cells = FIRST.map(i => {
+    const row = Math.floor(i / SIDE), column = i % SIDE;
+    const number = boards.findIndex(columns => contains(columns, i)) + 1;
+    if (number) labels[row].push(`column ${column + 1} on Board ${number}`);
+    const shade = (row + column) % 2 ? 'b' : 'a';
+    return `<span class="${shade}${i === first ? ' chosen' : ''}">${number || ''}</span>`;
+  });
+  const rows = labels.map((line, r) => `Row ${r + 1}: ${line.join(', ')}.`);
+  return `<div class="mini" aria-hidden="true">${cells.join('')}</div><p class="hush">${rows.join(' ')}</p>`;
+}
+
 function diagram(columns, first, index) {
   const squares = FIRST.map(i => {
     const shade = (Math.floor(i / SIDE) + i) % 2 ? 'b' : 'a';
@@ -101,6 +115,7 @@ export function squares() {
     const answer = fits ? 'One finished board has a queen' : 'Neither finished board has a queen';
     find('.verdict').textContent = `You chose ${prediction ? 'Yes' : 'No'}. ${fits === prediction ? 'You were right. ' : ''}${answer} in ${place(first, SIDE)}.`;
     find('.pair').innerHTML = boards.map((columns, i) => diagram(columns, first, i)).join('');
+    find('.starts .map').innerHTML = startDiagram(boards, first);
     explanation.hidden = false;
     explanation.focus();
     explanation.scrollIntoView({block: 'nearest'});
@@ -110,7 +125,7 @@ export function squares() {
     queens = [];
     prediction = null;
     yes.hidden = no.hidden = why.hidden = explanation.hidden = true;
-    find('details').open = false;
+    for (const panel of box.querySelectorAll('details')) panel.open = false;
     show('', 'Choose a starting square.');
     if (box.open) board.firstElementChild.focus();
   }
