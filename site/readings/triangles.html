@@ -1,0 +1,24 @@
+<details class="guarantee">
+<summary>Why do six dots guarantee two single-colour triangles?</summary>
+<p>Join every pair of dots with a red or blue line. Can you spot the trick that counts triangles with both colours?</p>
+<p>At a mixed corner, one side is red and the other is blue. In this triangle, AB and AC are red. BC is blue. Which corners are mixed?</p>
+<svg class="corners" viewBox="0 0 200 124" aria-hidden="true">
+<path d="M36 94L100 28L164 94" fill="none" stroke="var(--red)" stroke-width="6"/>
+<path d="M36 94H164" stroke="var(--blue)" stroke-width="3"/>
+<g fill="currentColor" text-anchor="middle" font-size="15" font-weight="550">
+<circle cx="100" cy="28" r="5"/><text x="100" y="16">A</text>
+<circle cx="36" cy="94" r="5"/><text x="16" y="99">B</text>
+<circle cx="164" cy="94" r="5"/><text x="184" y="99">C</text>
+</g>
+<g class="answer" fill="none" stroke="var(--signal)" stroke-width="2">
+<circle cx="36" cy="94" r="12"/><circle cx="164" cy="94" r="12"/>
+</g>
+</svg>
+<details>
+<summary>Show the corners and the count</summary>
+<p><strong>B and C.</strong> Both ends of the blue side meet a red side. Swap the colours and the same thing happens. Every triangle with both colours has exactly two mixed corners.</p>
+<p>Now join all six dots. Each dot has five lines. Two red lines and three blue ones give 2 × 3 = 6 red–blue pairs, as do three red and two blue. A split of one and four gives four, and five of one colour gives none.</p>
+<p>Join the free ends of each pair to see the triangle it belongs to. Each pair makes one mixed corner. Across six dots that’s at most <strong>6 × 6 = 36</strong> mixed corners. With two per mixed triangle, at most <strong>36 ÷ 2 = 18</strong> triangles use both colours.</p>
+<p>There are 20 ways to choose three dots (6 × 5 × 4 choices, with each triple counted six times). That leaves at least <strong>20 − 18 = 2</strong> single-colour triangles.</p>
+</details>
+</details>

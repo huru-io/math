@@ -1,8 +1,9 @@
 // Six dots, fifteen rods, two red triangles.
 //
 // The colouring is drawn on a table first. Then it is lifted into space, where the two red
-// triangles pass through one another like links of a chain. Any six dots joined in space
-// contain such a linked pair (Conway and Gordon, Sachs); here it is the two red ones.
+// triangles pass through one another like links of a chain. Every spatial embedding of the
+// complete graph on six vertices contains two disjoint cycles with odd linking number
+// (Conway and Gordon, Sachs). Here the two red triangles illustrate a link.
 import {
   BufferAttribute, DoubleSide, Euler, InstancedBufferAttribute, InstancedBufferGeometry, LatheGeometry, Mesh,
   PlaneGeometry, Points, Quaternion, ShaderMaterial, Vector2, Vector3, Vector4,

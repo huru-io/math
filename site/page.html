@@ -78,6 +78,9 @@ small,figcaption{font-size:.875rem;color:var(--muted)}
 .guarantee h3 span{display:block;font-size:.8rem;color:var(--signal);font-weight:500;margin-top:.2rem}
 .hero .card .guarantee p{color:var(--ink);font-size:.9375rem;line-height:1.55}
 .guarantee a{display:inline;color:var(--signal)}
+.corners{display:block;width:min(100%,14rem);margin:.5rem auto}
+.corners .answer{visibility:hidden}
+.corners:has(+ details[open]) .answer{visibility:visible}
 .card figure svg{width:100%;display:block}.card .mark{padding:18%;fill:currentColor}
 figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .hero .card p{font-size:.875rem;line-height:1.42;margin-top:.45rem;max-width:none}
@@ -234,7 +237,7 @@ $picker
 $puzzles
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
-<div class="foot"><span>Site version v0.1.21</span></div>
+<div class="foot"><span>Site version v0.1.22</span></div>
 <div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>
