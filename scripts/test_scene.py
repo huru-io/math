@@ -182,6 +182,8 @@ class SceneTests(unittest.TestCase):
         render(EMPTY, verify=Mock())
 
     def test_motion_is_optional(self):
+        css = (ROOT / "site/page.html").read_text()
+        self.assertIn("@media(prefers-reduced-motion:reduce){.scene,.still,.dot:before{transition:none}}", css)
         source = (ROOT / "site/scene/main.js").read_text()
         cards = (ROOT / "site/scene/cards.js").read_text()
         self.assertIn("behavior: calm.matches ? 'instant' : 'smooth'", cards)
