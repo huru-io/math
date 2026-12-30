@@ -9,10 +9,10 @@
       "caption": "Eight queens. No shared row, column or diagonal.",
       "status": "checked",
       "approved": true,
-      "release": "v0.2.2",
+      "release": "v0.2.3",
       "lean": "v4.35.0",
-      "commit": "ea9e1a959fdc576ee6bd248b3997327fa0f71569",
-      "run": "52130683861",
+      "commit": "88ed0c52d07f7fc6a9571f22abe9d4c6a1b4ef11",
+      "run": "52579541219",
       "summary": "Someone places queens on an n × n board so that none attacks another. If n is large enough and they placed at most 11.23095% of n, you can add the rest without moving any. The proof gives no practical board size. The paper is a draft, not peer reviewed."
     },
     {

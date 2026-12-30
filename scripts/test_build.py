@@ -95,7 +95,7 @@ class PreviewTests(unittest.TestCase):
                 text = page.split(f'id="workshop-{row["id"]}"')[1].split("</li>")[0]
                 links = [f'<a class="explore" href="https://github.com/huru-io/{row["id"]}" target="_blank" rel="noopener noreferrer">']
                 if row["id"] == "queens" and row["status"] == "checked":
-                    links.insert(0, '<a href="https://github.com/huru-io/queens/releases/download/v0.2.2/bounds.pdf">')
+                    links.insert(0, '<a href="https://github.com/huru-io/queens/releases/download/v0.2.3/bounds.pdf">')
                 self.assertEqual(re.findall(r'<a [^>]*>', text), links)
                 self.assertIn(f'<span class="hush"> {escape(row["title"])} on GitHub, opens in a new tab</span>', text)
                 for name in ("kind", "contribution", "title", "summary", "release", "lean"):
@@ -112,8 +112,8 @@ class PreviewTests(unittest.TestCase):
         reading, foot = rest.split("</details>")
         self.assertIn("11.23095%", intro)
         self.assertEqual(re.findall(r'<span class="version">([^<]+)</span>', card),
-                         ["v0.2.2 · Lean v4.35.0"])
-        self.assertIn('href="https://github.com/huru-io/queens/releases/download/v0.2.2/bounds.pdf">paper (PDF, v0.2.2)</a>', reading)
+                         ["v0.2.3 · Lean v4.35.0"])
+        self.assertIn('href="https://github.com/huru-io/queens/releases/download/v0.2.3/bounds.pdf">paper (PDF, v0.2.3)</a>', reading)
         self.assertIn('class="explore"', foot)
         self.assertEqual(re.findall(r"<h3>(\d)\.", reading), list("12345"))
         self.assertIn("Checked in Lean and by hand", reading)
