@@ -2,6 +2,8 @@
 <summary>Why do six dots guarantee two single-colour triangles?</summary>
 <p>Join every pair of dots with a red or blue line. Can you spot the trick that counts triangles with both colours?</p>
 <p>At a mixed corner, one side is red and the other is blue. In this triangle, AB and AC are red. BC is blue. Which corners are mixed?</p>
+<details>
+<summary>Show the corners and the count
 <svg class="corners" viewBox="0 0 200 124" aria-hidden="true">
 <path d="M36 94L100 28L164 94" fill="none" stroke="var(--red)" stroke-width="6"/>
 <path d="M36 94H164" stroke="var(--blue)" stroke-width="3"/>
@@ -14,11 +16,61 @@
 <circle cx="36" cy="94" r="12"/><circle cx="164" cy="94" r="12"/>
 </g>
 </svg>
-<details>
-<summary>Show the corners and the count</summary>
+</summary>
 <p><strong>B and C.</strong> Both ends of the blue side meet a red side. Swap the colours and the same thing happens. Every triangle with both colours has exactly two mixed corners.</p>
 <p>Now join all six dots. Each dot has five lines. Two red lines and three blue ones give 2 × 3 = 6 red–blue pairs, as do three red and two blue. A split of one and four gives four, and five of one colour gives none.</p>
 <p>Join the free ends of each pair to see the triangle it belongs to. Each pair makes one mixed corner. Across six dots that’s at most <strong>6 × 6 = 36</strong> mixed corners. With two per mixed triangle, at most <strong>36 ÷ 2 = 18</strong> triangles use both colours.</p>
 <p>There are 20 ways to choose three dots (6 × 5 × 4 choices, with each triple counted six times). That leaves at least <strong>20 − 18 = 2</strong> single-colour triangles.</p>
+</details>
+</details>
+<details class="guarantee five-dots">
+<summary>Five dots, no single-colour triangles. Change one line.</summary>
+<p>Draw five dots in a circle and number them clockwise from 1 to 5. Join neighbours in thick red and draw the diagonals in thin blue. Crossings between dots don’t count as corners.</p>
+<p>You can do this on paper. If <strong>Try it</strong> is available, open it. If you see six dots, choose <strong>Take one dot away</strong>. Match the colours by number.</p>
+<svg class="corners" viewBox="0 0 210 202" aria-hidden="true">
+<path d="M105 28L184 86L154 177L56 177L26 86Z" fill="none" stroke="var(--red)" stroke-width="6"/>
+<path d="M105 28L154 177L26 86L184 86L56 177Z" fill="none" stroke="var(--blue)" stroke-width="3"/>
+<g fill="currentColor" text-anchor="middle" font-size="16" font-weight="550">
+<circle cx="105" cy="28" r="5"/><text x="105" y="16">1</text>
+<circle cx="184" cy="86" r="5"/><text x="200" y="91">2</text>
+<circle cx="154" cy="177" r="5"/><text x="161" y="197">3</text>
+<circle cx="56" cy="177" r="5"/><text x="49" y="197">4</text>
+<circle cx="26" cy="86" r="5"/><text x="10" y="91">5</text>
+</g>
+</svg>
+<p>Trace the red loop 1–2–3–4–5–1, then the blue loop 1–3–5–2–4–1. Each colour makes a loop of five with no shortcuts of its own colour. Neither makes a triangle.</p>
+<p>Switch line 1–2 to blue. How many single-colour triangles appear? Try naming the corners before you look.</p>
+<details>
+<summary>Follow the changed line</summary>
+<p>Only triangles using 1–2 can change. Removing a red line cannot create a red triangle. For a blue triangle, look for a third dot joined in blue to both ends.</p>
+<p>From 1 the other blue lines go to 3 and 4. From 2 they go to 4 and 5. Only 4 is on both lists. Exactly one triangle appears, <strong>1–2–4</strong>.</p>
+<p>Can you get back to zero by switching a different line?</p>
+<details>
+<summary>Which single switch can repair it?</summary>
+<p>Three red lines from one dot force a triangle. If two of their far ends are joined in red, they make a red triangle with that dot. Otherwise the three ends make a blue triangle. The same argument works with the colours reversed.</p>
+<p>Each dot has four lines. To avoid a single-colour triangle, it needs two of each colour. Dots 1 and 2 now have only one red line each. Only switching 1–2 back fixes both at once.</p>
+</details>
+</details>
+</details>
+<details class="guarantee shared-line">
+<summary>Which triangles change when you switch one line?</summary>
+<p>Pick line 1–2 on the starting six dots. Imagine lifting the triangles off the drawing, one at a time. Each has the same thin blue base. Its third corner can be 3, 4, 5 or 6.</p>
+<svg class="corners" viewBox="0 0 260 200" role="img" aria-label="Four copies of blue line 1–2. The sides to dot 3 are red and blue, to 4 both red, to 5 both blue, to 6 blue and red.">
+<g fill="none" stroke-linejoin="round">
+<path stroke="var(--blue)" stroke-width="3" d="M20 80H108L64 24 M152 80H240 M20 180H108L64 124Z M152 180H240 M152 180L196 124"/>
+<path stroke="var(--red)" stroke-width="6" d="M20 80L64 24 M152 80L196 24L240 80 M240 180L196 124"/>
+</g>
+<g fill="currentColor" font-size="16" font-weight="550" text-anchor="middle">
+<text x="64" y="16">3</text><text x="196" y="16">4</text>
+<text x="64" y="116">5</text><text x="196" y="116">6</text>
+<text x="9" y="85">1</text><text x="119" y="85">2</text>
+<text x="141" y="85">1</text><text x="251" y="85">2</text>
+<text x="9" y="185">1</text><text x="119" y="185">2</text>
+<text x="141" y="185">1</text><text x="251" y="185">2</text>
+</g>
+</svg>
+<p>Copy the four triangles on paper. Mark the one with three blue sides. Now trace every copy of 1–2 in thick red. Which triangle counts now?</p>
+<details><summary>Compare the two counts</summary>
+<p>1–2–5 loses its blue base. 1–2–4 gains a red one. The sides to 3 already have different colours, and so do the sides to 6. The other sixteen triangles don’t use that line. One triangle leaves the count and one joins it, so the total stays the same.</p>
 </details>
 </details>

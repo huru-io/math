@@ -19,6 +19,28 @@ def catalog(*rows):
 
 
 class PreviewTests(unittest.TestCase):
+    def test_try_button_names(self):
+        page = render(json.loads((ROOT / "catalog.json").read_text()), verify=Mock())
+        for puzzle in ("queens", "triangles"):
+            dialog = page.split(f'id="try-{puzzle}"')[1].split("</dialog>")[0]
+            name = re.search(r"<h2[^>]*>([^<]+)</h2>", dialog)[1]
+            button = page.split(f'data-opens="try-{puzzle}" hidden>')[1].split("</button>")[0]
+            self.assertEqual(button, f'Try it<span class="hush">. {name}</span>')
+
+    def test_corner_rings_without_has(self):
+        reading = (ROOT / "site/readings/triangles.html").read_text()
+        reading = reading.split('<details class="guarantee five-dots">', 1)[0]
+        self.assertEqual(reading.count('class="corners"'), 1)
+        self.assertEqual(reading.count('class="answer"'), 1)
+        summary = reading.split('<details>')[1].split('</summary>')[0]
+        self.assertIn('<summary>Show the corners and the count', summary)
+        self.assertIn('<g class="answer"', summary)
+        rings = summary.split('<g class="answer"')[1].split('</g>')[0]
+        self.assertEqual(re.findall(r'<circle cx="(\d+)" cy="94"', rings), ['36', '164'])
+        css = (ROOT / "site/page.html").read_text()
+        self.assertIn('.corners .answer{visibility:hidden}', css)
+        self.assertIn('details[open] > summary > .corners .answer{visibility:visible}', css)
+
     def test_exclusion(self):
         self.assertEqual(render(catalog(), verify=Mock()), render(catalog(DRAFT, dict(CHECKED, approved=False)), verify=Mock()))
         self.assertIn("No published workshops yet", render(catalog(), verify=Mock()))

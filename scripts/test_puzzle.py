@@ -76,6 +76,26 @@ class PuzzleTests(unittest.TestCase):
         self.assertEqual(counts[start], 3)
         self.assertEqual(min(bin(start ^ c).count("1") for c, count in enumerate(counts) if count == 0), 4)
 
+    def test_one_switch_on_five_dots(self):
+        page = render(CATALOG, verify=Mock())
+        prompt, result = page.split('Five dots, no single-colour triangles. Change one line.</summary>')[1].split('<summary>Follow the changed line</summary>')
+        self.assertIn('1–2–3–4–5–1', prompt)
+        self.assertIn('1–3–5–2–4–1', prompt)
+        self.assertNotIn('1–2–4', prompt)
+        self.assertIn('1–2–4', result.split('<summary>Which single switch')[0])
+        indices = {p: 1 << i for i, p in enumerate(self.lines[:10])}
+        red = {p for p in indices if p[1] - p[0] in (1, 4)}
+        start = sum(indices[p] for p in red)
+        self.assertEqual(self.page["five"][start], 0)
+        for i in range(5):
+            edge = tuple(sorted((i, (i + 1) % 5)))
+            changed = start ^ indices[edge]
+            blue = (set(indices) - red) | {edge}
+            triples = [t for t in combinations(range(5), 3) if set(combinations(t, 2)) <= blue]
+            self.assertEqual(triples, [tuple(sorted((*edge, (i + 3) % 5)))])
+            self.assertEqual(self.page["five"][changed], 1)
+            self.assertEqual([p for p, bit in indices.items() if self.page["five"][changed ^ bit] == 0], [edge])
+
     def test_lean_is_named_only_where_it_checked(self):
         named = [(size, count) for size, ends in self.page["ends"].items() for count, text in ends.items() if "Lean" in text]
         self.assertEqual(named, [("5", "0"), ("6", "2")])
@@ -86,7 +106,7 @@ class PuzzleTests(unittest.TestCase):
         page = render(CATALOG, verify=Mock())
         self.assertEqual(page.count("<dialog"), 4)
         card = page.split('id="workshop-triangles"')[1].split("</li>")[0]
-        self.assertRegex(card, r'<button class="pill try" type="button" aria-haspopup="dialog" data-opens="try-triangles" hidden>Try it</button>')
+        self.assertRegex(card, r'<button class="pill try" type="button" aria-haspopup="dialog" data-opens="try-triangles" hidden>Try it<span class="hush">\. Can you get below two\?</span></button>')
         self.assertEqual(page.count('class="pill try"'), 4)
         self.assertRegex(page, r"<noscript><style>[^/]*\.try\[hidden\]\{display:none\}")
         self.assertIn('role="status"', page.split('id="try-triangles"')[1].split("</dialog>")[0])

@@ -3,8 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cards} from './cards.js';
 
-for (const top of [0, 17]) {
-  test(`Next keeps both axes untouched during the slide (initial scrollTop ${top})`, t => {
+for (const mode of ['native', 'focused']) {
+  const top = mode === 'focused' ? 0 : 17;
+  test(`Next keeps both axes untouched during the slide (${mode})`, t => {
     const listeners = new Map();
     const element = () => {
       const events = {};
@@ -15,14 +16,17 @@ for (const top of [0, 17]) {
       listeners.set(el, events);
       return el;
     };
+    const views = [];
     const back = element(), next = element(), bar = {
+      contains: el => el === next,
       querySelectorAll: selector => selector === '.step' ? [back, next] : [element(), element()],
     };
+    next.scrollIntoView = options => views.push(['next', options.block]);
     const picker = Object.assign(element(), {querySelector: selector => selector === '.steps' ? bar : {}});
     const writes = [];
     let vertical = top, destination;
     const row = Object.assign(element(), {
-      style: {}, scrollLeft: 0, clientWidth: 630, scrollIntoView() {},
+      style: {}, scrollLeft: 0, clientWidth: 630, scrollIntoView(options) { views.push(['row', options.block]); },
       children: [1800, 310].map((height, i) => ({
         dataset: {workshop: String(i)}, offsetLeft: i * 630,
         getBoundingClientRect: () => ({height}),
@@ -37,6 +41,7 @@ for (const top of [0, 17]) {
       querySelector: selector => selector === '.cards' ? row : picker, querySelectorAll: () => [],
     });
     for (const [key, value] of Object.entries({
+      document: {activeElement: mode === 'focused' ? next : null},
       matchMedia: () => ({matches: false}), addEventListener() {},
       ResizeObserver: class { observe() {} },
     })) {
@@ -56,6 +61,7 @@ for (const top of [0, 17]) {
       events.scroll();
       assert.deepEqual(writes, []);
     }
+    assert.deepEqual(views, mode === 'focused' ? [['next', 'nearest']] : [['row', 'start']]);
     events.scrollend();
     assert.deepEqual(writes, top ? [0] : []);
     events.scrollend();
@@ -267,4 +273,52 @@ test('card navigation leaves keys on links and summaries alone', t => {
   g.picker.events.keydown({target: g.row, key: 'End', preventDefault() { handled = true; }});
   assert.ok(handled);
   assert.equal(g.row.scrollLeft, 320);
+});
+
+test('touch near a crossing asks for a clearer tap and leaves the puzzle unchanged', async t => {
+  const {puzzle} = await import('./puzzle.js');
+  function node() {
+    const parts = new Map();
+    return {
+      classList: {toggle() {}}, replaceChildren() {}, events: {}, append() {}, focus() {}, removeAttribute() {},
+      setAttribute(key, value) { this[key] = value; },
+      addEventListener(key, fn) { this.events[key] = fn; },
+      querySelector(key) {
+        if (!parts.has(key)) parts.set(key, node());
+        return parts.get(key);
+      },
+    };
+  }
+  const doc = node(), box = doc.querySelector('#try-triangles'), svg = box.querySelector('svg');
+  const lines = Array.from({length: 15}, node);
+  svg.querySelectorAll = key => key === '[role=button]' ? lines : [];
+  svg.firstChild = node();
+  svg.getScreenCTM = () => ({inverse() {}});
+  doc.createElement = node;
+  box.showModal = () => {};
+  box.querySelector('.found span').parentNode = node();
+  const status = box.querySelector('[role=status]');
+  status.children = [node(), node(), node()];
+  globalThis.document = doc;
+  globalThis.DOMPoint = class {
+    constructor(x, y) { Object.assign(this, {x, y}); }
+    matrixTransform() { return this; }
+  };
+  t.after(() => { delete globalThis.document; delete globalThis.DOMPoint; });
+  puzzle();
+  const labels = () => lines.map(line => line['aria-label']);
+  const tap = (x, y, legacy) => {
+    svg.events.pointerdown?.({pointerType: 'touch'});
+    svg.events.click({detail: 1, clientX: x, clientY: y, pointerType: legacy ? undefined : 'touch'});
+  };
+  for (const legacy of [false, true]) {
+    const before = labels();
+    tap(213, 96, legacy); // Lines 1–3 and 2–4 nearly coincide here.
+    assert.deepEqual(labels(), before);
+    assert.match(status.children[2].textContent, /Tap nearer one end, away from the dot/);
+    tap(152, 26, legacy);
+    assert.notEqual(labels()[0], before[0]);
+    assert.doesNotMatch(status.children[2].textContent, /Tap nearer/);
+    box.querySelector('.fewer').events.click();
+  }
 });
