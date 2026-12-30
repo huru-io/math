@@ -149,16 +149,23 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .fold .guide{color:var(--ink)}
 .leaves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
 .leaves button{appearance:none;font:inherit;font-size:.875rem;color:inherit;cursor:pointer;background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius-md);padding:.35rem;min-height:44px;margin-top:.5rem;overflow-wrap:anywhere}
-.leaves button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 4px 10px #0002}
-.leaves button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.leaves button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--ink)}
+.leaves strong{display:block;color:var(--ink)}
+.puzzle:has(.fold:not([hidden])){scroll-padding-top:.5rem}
+.puzzle:has(.fold:not([hidden])) .count{position:static}
+.leaves .trace-map text{font-size:30px}
+.leaves .trace-map path{stroke-width:5}
+.leaves .trace-map .red path{stroke-width:11}
+.leaves .trace-map .other{opacity:.3}
+.leaves button:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
 .leaves svg{max-width:10rem;margin:auto;overflow:visible}
-.leaves polygon{fill:var(--signal);fill-opacity:.12}
+.leaves polygon{fill:var(--ink);fill-opacity:.12}
 .leaves g{cursor:inherit}
 .tracing>g:first-child{visibility:hidden}
 .tracing>g.dim:not(:focus-visible):not(.near){opacity:.16}
 @media(prefers-reduced-motion:no-preference){
 .tracing>g{transition:opacity .18s}
-.leaves .raised svg{transform-origin:50% 82%;animation:unfold .36s cubic-bezier(.2,.75,.35,1) both}
+.leaves .raised svg:not(.trace-map){transform-origin:50% 82%;animation:unfold .36s cubic-bezier(.2,.75,.35,1) both}
 @keyframes unfold{from{opacity:.3;transform:perspective(280px) rotateX(68deg)}75%{transform:perspective(280px) rotateX(-4deg)}to{opacity:1;transform:perspective(280px) rotateX(0)}}
 }
 #try-triangles .pill[hidden]{display:none}
@@ -254,7 +261,7 @@ $picker
 $puzzles
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
-<div class="foot"><span>Site version v0.1.24</span></div>
+<div class="foot"><span>Site version v0.1.25</span></div>
 <div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>
