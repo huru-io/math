@@ -71,7 +71,7 @@ export function puzzle() {
   const svg = box.querySelector('svg'), title = box.querySelector('h2'), fewer = box.querySelector('.fewer');
   const [news, count, end] = box.querySelector('[role=status]').children;
   const path = dots => 'M' + dots.map(i => DOTS[i].join(' ')).join('L');
-  const name = dots => dots.map(i => i + 1).join('-'), colour = is => is ? 'red' : 'blue';
+  const name = dots => [...dots].sort((a,b) => a-b).map(i => i + 1).join('-'), colour = is => is ? 'red' : 'blue';
   svg.innerHTML = '<g></g>'
     + LINES.map(line => `<g role="button" tabindex="0"><path class="halo" d="${path(line)}"/><path d="${path(line)}"/></g>`).join('')
     + DOTS.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${RADIUS}"/><text x="${x}" y="${y}" dy=".35em">${i + 1}</text>`).join('');
@@ -79,7 +79,8 @@ export function puzzle() {
   const panes = svg.firstChild, lines = [...svg.querySelectorAll('[role=button]')];
   room(box.querySelector('[role=status]'), [HINT, ...Object.values(ENDS).flatMap(Object.values)]);
   const list = box.querySelector('.found span');
-  room(list.parentNode, [TRIANGLES.map(dots => `${name(dots)} blue`).join(', ')]); // the longest list there is
+  const listLabel = 'Single-colour triangles: ';
+  room(list.parentNode, [listLabel + TRIANGLES.map(dots => `${name(dots)} blue`).join(', ')]); // the longest list there is
   const predict = box.querySelector('.predict'), panel = box.querySelector('.prediction');
   const yes = panel.querySelector('.yes'), no = panel.querySelector('.no');
   let red, size = DOTS.length, guessing = false, revealed = false;
@@ -109,20 +110,33 @@ export function puzzle() {
     spread.hidden = allOpen;
     const panes = lastSwitch ?? preview(red,base);
     const result = panes.map(({dot,before,after}) => {
-      const triangle = name([a,b,dot].sort((x,y) => x-y));
+      const triangle = name([a,b,dot]);
       if (after) return triangle + (lastSwitch ? ' became one colour' : ' will become one colour');
-      if (before) return triangle + (lastSwitch ? ' lost its match' : ' will lose its match');
+      if (before) return triangle + (lastSwitch ? ' now has two colours' : ' will have two colours');
       return '';
     }).filter(Boolean).join(', ');
     const when = lastSwitch ? 'You switched' : 'If you switch';
     const from = lastSwitch ? !red[base] : red[base];
     const action = `${when} ${pair} from ${colour(from)} to ${colour(!from)}`;
-    const outcome = lastSwitch ? '. ' + (result || 'No triangle gained or lost a match')
-      : ', ' + (result || 'no triangle will gain or lose a match');
+    const outcome = lastSwitch ? '. ' + (result || 'The same single-colour triangles remain')
+      : ', ' + (result || 'the same single-colour triangles will remain');
+    const current = single(red).length;
+    const other = single(red.map((value,i) => i === base ? !value : value)).length;
+    const total = lastSwitch ? `Total was ${other}, now ${current}.`
+      : `Total now ${current}, after the switch ${other}.`;
     guide.textContent = action + outcome + '. ' + (apex < 0
-      ? 'Choose a third corner to trace a triangle.' : 'Tracing ' + name([a,b,apex]) + '.');
-    const label = (x,y,i) => `<circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y}" dy=".35em">${i+1}</text>`;
+      ? 'Choose a third corner to trace a triangle.' : 'Tracing ' + name([a,b,apex]) + '.') + ' ' + total;
+    const label = (x,y,i,r = 12) => `<circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y}" dy=".35em">${i+1}</text>`;
     const edge = (value,d) => `<g class="${colour(value)}"><path d="${d}"/></g>`;
+    // Keep the original positions in view even when the board is above the dialog viewport.
+    function traceMap(dot, left, right) {
+      const corners = [a,b,dot];
+      const points = DOTS.map(([x,y],i) => corners.includes(i)
+        ? label(x,y,i,19) : `<circle class="other" cx="${x}" cy="${y}" r="10"/>`);
+      return `<strong>Tracing ${name(corners)}</strong><svg class="trace-map" viewBox="0 0 282 265" aria-hidden="true">
+        ${edge(left,path([a,dot]))}${edge(right,path([b,dot]))}${edge(red[base],path([a,b]))}
+        ${points.join('')}</svg>`;
+    }
     panes.forEach(({dot,left,right,before,after}, index) => {
       let button = leaves.children[index];
       if (!button) {
@@ -131,23 +145,25 @@ export function puzzle() {
         leaves.append(button);
       }
       const raised = allOpen || apex === dot;
-      const effect = before ? (lastSwitch ? '−1 lost' : '−1 match')
-        : after ? (lastSwitch ? '+1 gained' : '+1 match') : '= no change';
+      const verb = before === after ? (lastSwitch ? 'stayed' : 'stays') : (lastSwitch ? 'became' : 'becomes');
+      const effect = verb + (after ? ' one colour' : ' two colours');
       button.dataset.dot = dot;
       button.classList.toggle('raised', raised);
       button.setAttribute('aria-pressed', String(dot === apex));
-      button.setAttribute('aria-label', 'Third corner ' + (dot+1) + (raised
+      const title = dot === apex ? 'Tracing ' + name([a,b,dot]) : 'Dot ' + (dot+1);
+      button.setAttribute('aria-label', title + (raised
         ? `, ${a+1} to ${dot+1} ${colour(left)}, ${b+1} to ${dot+1} ${colour(right)}, base ${colour(red[base])}. ${when}: ${effect}` : ''));
-      button.innerHTML = raised ? `<svg viewBox="0 0 144 110" aria-hidden="true">
+      const drawing = dot === apex ? traceMap(dot,left,right) : `<svg viewBox="0 0 144 110" aria-hidden="true">
         <polygon points="16,92 72,16 128,92"/>
         ${edge(left,'M16 92L72 16')}${edge(right,'M128 92L72 16')}${edge(red[base],'M16 92H128')}
-        ${label(16,92,a)}${label(72,16,dot)}${label(128,92,b)}</svg>${when}<br>${effect}` : 'Dot ' + (dot+1);
+        ${label(16,92,a)}${label(72,16,dot)}${label(128,92,b)}</svg>`;
+      button.innerHTML = raised ? `${drawing}${when}<br>${effect}` : title;
     });
   }
   function exploring(on) {
     fold.hidden = !on;
     instruction.textContent = on
-      ? 'Select a line to see its four triangles. Only the Switch button changes its colour.'
+      ? 'Select a line to preview four triangles, then use Switch to change its colour.'
       : normal;
     explore.setAttribute('aria-pressed', String(on));
     explore.textContent = on ? 'End exploration' : 'Explore one line';
@@ -162,6 +178,7 @@ export function puzzle() {
     if (!button) return;
     apex = Number(button.dataset.dot);
     trace();
+    button.scrollIntoView({block: 'nearest', inline: 'nearest'});
   });
   spread.addEventListener('click', () => {
     allOpen = true;
@@ -175,6 +192,8 @@ export function puzzle() {
     lastSwitch = preview(red,base);
     flip(base);
     trace();
+    guide.scrollIntoView({block: 'nearest'});
+    change.scrollIntoView({block: 'nearest'});
   });
   box.addEventListener('cancel', event => {
     if (!fold.hidden) {
@@ -221,7 +240,7 @@ export function puzzle() {
     }
     count.textContent = `${verdict}${found.length} single-colour triangle${found.length === 1 ? '' : 's'}.`;
     end.textContent = ENDS[size][found.length] ?? '';
-    list.textContent = found.map(dots => `${name(dots)} ${kind(dots)}`).join(', ');
+    list.textContent = listLabel + (found.map(dots => `${name(dots)} ${kind(dots)}`).join(', ') || 'none');
   }
   function flip(i) {
     revealed = false;
