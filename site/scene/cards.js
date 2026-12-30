@@ -13,6 +13,11 @@ export function cards(hero, moved) {
   const box = hero.querySelector('.picker'), bar = box.querySelector('.steps'), said = box.querySelector('.said');
   const [back, next] = bar.querySelectorAll('.step'), dots = [...bar.querySelectorAll('.dot')];
   let current = -1, asked = -1e9, aimed = 0;
+  // A resize may finish an uninterrupted choice. Its deadline is separate
+  // from the starting point used by quick presses and drags.
+  const pointers = new Set();
+  let pendingUntil = 0;
+  const interrupt = () => { pendingUntil = 0; };
   bar.hidden = false;
 
   // Measure the active card at its natural height, including any open reading.
@@ -22,6 +27,7 @@ export function cards(hero, moved) {
   }
   function mark() {
     const now = Math.round(place());
+    if (now === aimed) interrupt();
     if (now === current) return;
     const changing = current !== -1;
     current = now;
@@ -38,9 +44,13 @@ export function cards(hero, moved) {
     next.setAttribute('aria-disabled', now === list.length - 1);
     for (const still of hero.querySelectorAll('.still')) still.classList.toggle('on', still.dataset.workshop === ids[now]);
   }
-  function go(to, speak) {
-    to = clamp(to, 0, list.length - 1);
-    aimed = to; asked = performance.now();
+  function go(request, speak) {
+    const to = clamp(request, 0, list.length - 1);
+    asked = performance.now();
+    if (!speak || calm.matches || grip || pointers.size || to === current) interrupt();
+    // A further step past the edge cannot renew the previous choice.
+    else if (to === request) pendingUntil = asked + 500;
+    aimed = to;
     row.scrollTo({left: to * step(), behavior: calm.matches ? 'instant' : 'smooth'});
     if (speak) said.textContent = `Card ${to + 1} of ${list.length}: ${list[to].dataset.title}`;
   }
@@ -61,22 +71,34 @@ export function cards(hero, moved) {
   // Writing either scroll axis can cancel a smooth scroll on the other one.
   // Clear vertical overflow only once the row has reached a snap point.
   row.addEventListener('scrollend', () => {
+    interrupt();
     if (row.scrollTop !== 0 && Math.abs(place() - current) * step() <= 1) row.scrollTop = 0;
   });
-  // A resize keeps the reader's card.
+  addEventListener('wheel', interrupt, {capture: true, passive: true});
+  addEventListener('touchmove', interrupt, {capture: true, passive: true});
   let wide = row.clientWidth;
   new ResizeObserver(() => {
     if (row.clientWidth === wide) return;
     wide = row.clientWidth;
-    row.scrollTo({left: Math.max(current, 0) * wide, behavior: 'instant'});
+    const card = performance.now() < pendingUntil ? aimed : current;
+    row.scrollTo({left: Math.max(card, 0) * wide, behavior: 'instant'});
     moved();
   }).observe(row);
 
   // Fingers swipe the row natively. A mouse drags it, and a finger may also swipe over the background.
   let grip = null, release = null;
   const clearRelease = () => { release = null; };
-  addEventListener('pointerdown', clearRelease, true);
-  addEventListener('keydown', clearRelease, true);
+  addEventListener('pointerdown', event => {
+    pointers.add(event.pointerId);
+    interrupt();
+    clearRelease();
+  }, true);
+  addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        (event.target !== row && !bar.contains(event.target)) ||
+        !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) interrupt();
+    clearRelease();
+  }, true);
   hero.addEventListener('pointerdown', event => {
     if (grip && event.pointerId !== grip.id) return;
     // The same pointer may have been released outside the window.
@@ -124,10 +146,17 @@ export function cards(hero, moved) {
     if (event.target === row && grip?.inside) drop(event);
   });
   addEventListener('blur', () => {
+    pointers.clear();
+    interrupt();
     if (grip?.inside) drop({pointerId: grip.id, type: 'blur', timeStamp: performance.now()});
   });
-  addEventListener('pointerup', drop);
-  addEventListener('pointercancel', drop);
+  const finish = event => {
+    pointers.delete(event.pointerId);
+    if (event.type === 'pointercancel') interrupt();
+    drop(event);
+  };
+  addEventListener('pointerup', finish);
+  addEventListener('pointercancel', finish);
   // Only the drag's own click. Keyboard and assistive clicks have zero detail.
   row.addEventListener('click', event => {
     if (!release || event.detail === 0 || performance.now() >= release.until) return;
