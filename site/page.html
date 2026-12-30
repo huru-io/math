@@ -146,7 +146,9 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .puzzle .near .halo{stroke:var(--rule)}.puzzle g:focus-visible .halo{stroke:var(--signal)}
 .puzzle circle{fill:var(--ink)}.puzzle text{fill:var(--paper);font-size:15px;font-weight:600;text-anchor:middle;pointer-events:none}
 .fold{margin:.75rem auto;padding:.75rem;border:1px solid var(--edge);border-radius:var(--radius-md)}
-.fold .guide{color:var(--ink)}
+/* Show the total next to the panels while keeping it last in the spoken explanation. */
+.fold .guide{color:var(--ink);display:flex;flex-direction:column}
+.guide .switch-total{order:-1;font-size:1.125rem;font-weight:600;overflow-wrap:normal;text-wrap:balance;margin:.5rem 0 .25rem}
 .leaves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
 .leaves button{appearance:none;font:inherit;font-size:.875rem;color:inherit;cursor:pointer;background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius-md);padding:.35rem;min-height:44px;margin-top:.5rem;overflow-wrap:anywhere}
 .leaves button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--ink)}
@@ -261,7 +263,7 @@ $picker
 $puzzles
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
-<div class="foot"><span>Site version v0.1.25</span></div>
+<div class="foot"><span>Site version v0.1.26</span></div>
 <div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>

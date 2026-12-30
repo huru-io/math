@@ -124,8 +124,11 @@ export function puzzle() {
     const other = single(red.map((value,i) => i === base ? !value : value)).length;
     const total = lastSwitch ? `Total was ${other}, now ${current}.`
       : `Total now ${current}, after the switch ${other}.`;
-    guide.textContent = action + outcome + '. ' + (apex < 0
-      ? 'Choose a third corner to trace a triangle.' : 'Tracing ' + name([a,b,apex]) + '.') + ' ' + total;
+    const line = document.createElement('span');
+    line.className = 'switch-total';
+    line.textContent = total;
+    guide.replaceChildren(action + outcome + '. ' + (apex < 0
+      ? 'Choose a third corner to trace a triangle.' : 'Tracing ' + name([a,b,apex]) + '.') + ' ', line);
     const label = (x,y,i,r = 12) => `<circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y}" dy=".35em">${i+1}</text>`;
     const edge = (value,d) => `<g class="${colour(value)}"><path d="${d}"/></g>`;
     // Keep the original positions in view even when the board is above the dialog viewport.
