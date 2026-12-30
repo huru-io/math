@@ -85,8 +85,8 @@ def card(row):
         body = f'<p class="adds">{escape(row["contribution"])}</p><p>{escape(row["summary"])}</p>'
         proof = "Draft"
         if row["status"] == "checked":
-            if slug == "queens":
-                reading = (ROOT / "site/readings/queens.html").read_text(encoding="utf8").strip()
+            if slug in ("queens", "triangles"):
+                reading = (ROOT / f"site/readings/{slug}.html").read_text(encoding="utf8").strip()
             proof = (f'<span class="proof">{TICK}Lean checked the proof<span class="hush">. This does not mean that the result is new '
                      f'or peer reviewed.</span></span><span class="version">{row["release"]} · Lean {row["lean"]}</span>')
         foot = (f'<div class="foot"><div>{proof}</div><a class="explore" href="https://github.com/huru-io/{slug}" target="_blank" '

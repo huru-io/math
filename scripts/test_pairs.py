@@ -36,3 +36,28 @@ console.log(JSON.stringify(Array.from({length:32}, (_, mask) =>
         self.assertIn('role="status"', dialog)
         self.assertIn('at one dot, not triangles across all six dots', dialog)
         self.assertIn(b'try-triangles-pairs', SCENE.read_bytes())
+
+    def test_corner_challenge(self):
+        page = render(json.loads((ROOT / 'catalog.json').read_text()), verify=Mock())
+        title = '<summary>Why do six dots guarantee two single-colour triangles?</summary>'
+        self.assertEqual(page.count(title), 1)
+        card = page.split('id="workshop-triangles"')[1].split('</li>')[0]
+        reading = card.split(title)[1].split('<div class="foot">')[0]
+        prompt, answer = reading.split('<summary>Show the corners and the count</summary>')
+        self.assertIn('AB and AC are red. BC is blue.', prompt)
+        self.assertIn('B and C', answer)
+        self.assertIn('6 × 6 = 36', answer)
+        self.assertIn('36 ÷ 2 = 18', answer)
+        self.assertIn('20 − 18 = 2', answer)
+
+    def test_mixed_corners(self):
+        # At each vertex compare the colours of its two incident sides.
+        for mask in range(8):
+            red = {pair for i, pair in enumerate(('AB', 'AC', 'BC')) if mask & (1 << i)}
+            mixed = {v for v in 'ABC' if sum(v in edge for edge in red) == 1}
+            self.assertEqual(len(mixed), 0 if len(red) in (0, 3) else 2)
+            if red == {'AB', 'AC'}:
+                self.assertEqual(mixed, {'B', 'C'})
+        pairs = max(r * (5 - r) for r in range(6))
+        total = len(list(combinations(range(6), 3)))
+        self.assertEqual((pairs, total, total - 6 * pairs // 2), (6, 20, 2))

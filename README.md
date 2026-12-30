@@ -26,7 +26,7 @@ To publish the site image, run the Website workflow manually on `main` with `pub
 The page shows one card per workshop. A card says what kind of result it is, what the project adds and what Lean checked, and links once, to the repository. Readers move between cards by swiping, dragging, the arrow keys or the buttons. The scene behind the introduction follows. A molten seam crosses the stage and recasts one scene as the next.
 
 * **N-Queens.** Queens are cast on boards and light runs along the lines they attack. Boards whose placement also works with wrapped edges close into a torus. It is the stereographic image of the Clifford torus, so squares keep their right angles and every diagonal becomes a circle.
-* **Single-colour triangles.** Six dots are joined by fifteen rods, red within two groups of three and blue between them. Then the drawing lifts off the table and the two red triangles link like a chain and light up in turn. Rods are arcs of circles, drawn with the same projection.
+* **Single-colour triangles.** Six dots are joined by fifteen rods, red within two groups of three and blue between them. Then the drawing lifts off the table and the two red triangles link like a chain and light up in turn. When fully lifted, the rods follow projections of great-circle arcs. On the table, the drawing raises blue rods to different heights so they can pass over one another.
 
 The placements in `queens.json` and colourings in `triangles.json`, both in `site/scene/scenes`, are checked by `scripts/test_scene.py`. It counts the single-colour triangles in every colouring that is drawn and in the figure on the card. The animations are illustrations. They are no evidence for any result.
 

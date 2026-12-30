@@ -1,7 +1,7 @@
 import {light} from '../light.js';
 
-// Edges are great circles of the 3-sphere, seen by stereographic projection:
-// every rod is an arc of a circle, and it straightens as uBend goes to zero.
+// At full lift we project great-circle arcs of the 3-sphere stereographically.
+// On the table, rise adds height to blue rods so they can pass over one another.
 const space = /* glsl */`
 uniform vec3 uNode[6];
 uniform float uBend;
