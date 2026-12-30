@@ -297,6 +297,26 @@ test('lost mouse capture frees the background for a touch drag', t => {
   assert.equal(g.row.scrollLeft, 320);
 });
 
+for (const buttons of [0, 1]) {
+  test(`Home and resize after lost mouse capture with buttons=${buttons}`, t => {
+    const g = gesture(t, 'mouse', 2, true);
+    g.start();
+    g.row.events.lostpointercapture({pointerId: 1, target: g.row, timeStamp: 500});
+    // No pointerup for the mouse. A different pointer completes a swipe.
+    g.advance(500);
+    const touch = {...g.at(120), pointerType: 'touch', pointerId: 2, target: g.hero, timeStamp: 550};
+    g.down(touch);
+    g.events.pointermove({...touch, clientX: 60, buttons: 1});
+    g.events.pointerup({...touch, clientX: 60, type: 'pointerup', timeStamp: 580, buttons: 0});
+    g.position(1);
+    g.row.events.scrollend();
+    g.events.pointermove({...g.at(85), buttons, timeStamp: 900});
+    g.key('Home');
+    g.resize(303);
+    assert.equal(g.row.scrollLeft, buttons === 0 ? 0 : 303);
+  });
+}
+
 test('card navigation leaves keys on links and summaries alone', t => {
   const g = gesture(t);
   const summary = {tagName: 'SUMMARY'};

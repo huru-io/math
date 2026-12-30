@@ -111,6 +111,7 @@ export function cards(hero, moved) {
     grip = {id: event.pointerId, x: event.clientX, from: row.scrollLeft, card: near(), inside, moved: null, when: event.timeStamp};
   });
   addEventListener('pointermove', event => {
+    if (event.buttons === 0) pointers.delete(event.pointerId);
     if (!grip || event.pointerId !== grip.id) return;
     const by = event.clientX - grip.x;
     if (grip.moved === null) {
