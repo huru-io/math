@@ -25,6 +25,17 @@ export const build = tile => PLACES.flatMap((block, i) => tile.map((c, r) => [i 
 /** The pairs of queens that attack each other, counted from their squares alone. */
 export const pairs = cells => cells.flatMap((a, i) => cells.slice(i + 1).filter(b => attack(a, b)).map(b => [a, b]));
 
+/** Describe the same copies and attacks as the drawing, counting rows and columns from one. */
+export function describe(tile, bad) {
+  const side = tile.length * PLACES.length;
+  const list = values => values.map(value => value + 1).join(', ');
+  const square = ([r, c]) => place(r * side + c, side);
+  const attacks = bad.map(([a, b]) => `The queen at ${square(a)} attacks the queen at ${square(b)}.`);
+  return `A board with ${side} rows and ${side} columns in ${PLACES.length ** 2} blocks of ${tile.length} by ${tile.length}. Count from 1. `
+    + `Block columns by block row are ${list(PLACES)}. Queen columns by row within each copy are ${list(tile)}. `
+    + (attacks.join(' ') || 'No queens attack each other.');
+}
+
 /** What the page adds under a big board. It says that something works or fails only if its own count agrees. */
 export const judge = (tile, bad) => tile.length === SIDE ? bad ? '' : TEXTS.big : bad === 4 ? TEXTS.fails : '';
 
@@ -81,7 +92,7 @@ export function copies() {
     if (!step) return;
     const tile = step === 1 ? columns(queens) : SMALL, cells = build(tile), bad = pairs(cells), side = tile.length * PLACES.length;
     big.setAttribute('viewBox', `0 0 ${24 * side} ${24 * side}`);
-    big.setAttribute('aria-label', `A board with ${side} rows and ${side} columns, made of 16 blocks. Four blocks hold a copy of ${step === 1 ? 'your' : 'the small'} board.`);
+    big.setAttribute('aria-label', describe(tile, bad));
     big.innerHTML = picture(tile, cells, bad);
     news.textContent = '';
     count.textContent = `${cells.length} queens, ${bad.length} attacking pairs.`;

@@ -80,7 +80,7 @@ small,figcaption{font-size:.875rem;color:var(--muted)}
 .guarantee a{display:inline;color:var(--signal)}
 .corners{display:block;width:min(100%,14rem);margin:.5rem auto}
 .corners .answer{visibility:hidden}
-.corners:has(+ details[open]) .answer{visibility:visible}
+details[open] > summary > .corners .answer{visibility:visible}
 .card figure svg{width:100%;display:block}.card .mark{padding:18%;fill:currentColor}
 figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .hero .card p{font-size:.875rem;line-height:1.42;margin-top:.45rem;max-width:none}
@@ -145,6 +145,23 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .puzzle g{outline:none;cursor:pointer}.puzzle path.halo{stroke:none;stroke-width:19}
 .puzzle .near .halo{stroke:var(--rule)}.puzzle g:focus-visible .halo{stroke:var(--signal)}
 .puzzle circle{fill:var(--ink)}.puzzle text{fill:var(--paper);font-size:15px;font-weight:600;text-anchor:middle;pointer-events:none}
+.fold{margin:.75rem auto;padding:.75rem;border:1px solid var(--edge);border-radius:var(--radius-md)}
+.fold .guide{color:var(--ink)}
+.leaves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.leaves button{appearance:none;font:inherit;font-size:.875rem;color:inherit;cursor:pointer;background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius-md);padding:.35rem;min-height:44px;margin-top:.5rem;overflow-wrap:anywhere}
+.leaves button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 4px 10px #0002}
+.leaves button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.leaves svg{max-width:10rem;margin:auto;overflow:visible}
+.leaves polygon{fill:var(--signal);fill-opacity:.12}
+.leaves g{cursor:inherit}
+.tracing>g:first-child{visibility:hidden}
+.tracing>g.dim:not(:focus-visible):not(.near){opacity:.16}
+@media(prefers-reduced-motion:no-preference){
+.tracing>g{transition:opacity .18s}
+.leaves .raised svg{transform-origin:50% 82%;animation:unfold .36s cubic-bezier(.2,.75,.35,1) both}
+@keyframes unfold{from{opacity:.3;transform:perspective(280px) rotateX(68deg)}75%{transform:perspective(280px) rotateX(-4deg)}to{opacity:1;transform:perspective(280px) rotateX(0)}}
+}
+#try-triangles .pill[hidden]{display:none}
 /* A red frame marks an attacker. The inset outline in both answers marks the chosen square. */
 #try-queens .pill[hidden]{display:none}
 #try-queens .do{justify-content:center}
@@ -237,7 +254,7 @@ $picker
 $puzzles
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
-<div class="foot"><span>Site version v0.1.23</span></div>
+<div class="foot"><span>Site version v0.1.24</span></div>
 <div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>

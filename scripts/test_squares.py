@@ -133,7 +133,7 @@ class SquaresTests(unittest.TestCase):
     def test_page(self):
         page = render(CATALOG, verify=Mock())
         card = page.split('id="workshop-queens"')[1].split("</li>")[0]
-        self.assertRegex(card, r'<button class="pill try" type="button" aria-haspopup="dialog" data-opens="try-queens" hidden>Try it</button>')
+        self.assertRegex(card, r'<button class="pill try" type="button" aria-haspopup="dialog" data-opens="try-queens" hidden>Try it<span class="hush">\. Can you place all four queens\?</span></button>')
         fallback = re.search(r"<noscript>(<div class=\"square-counts\">.*?</div>)</noscript>", card, re.S)
         self.assertIsNotNone(fallback)
         self.assertIn(fallback[1], CARD)

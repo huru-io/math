@@ -64,6 +64,9 @@ def puzzles(row):
 def attempt(dialog):
     """The button that opens a dialog. It stays hidden until the script runs."""
     slug, label = re.match(r'<dialog class="puzzle" id="(try-[a-z-]+)" data-button="([^"]+)"', dialog).groups()
+    if label == "Try it":
+        title = re.search(r'<h2[^>]*>([^<]+)</h2>', dialog)[1]
+        label += f'<span class="hush">. {title}</span>'
     return f'<button class="pill try" type="button" aria-haspopup="dialog" data-opens="{slug}" hidden>{label}</button>'
 
 

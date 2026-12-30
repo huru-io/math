@@ -43,7 +43,7 @@ console.log(JSON.stringify(Array.from({length:32}, (_, mask) =>
         self.assertEqual(page.count(title), 1)
         card = page.split('id="workshop-triangles"')[1].split('</li>')[0]
         reading = card.split(title)[1].split('<div class="foot">')[0]
-        prompt, answer = reading.split('<summary>Show the corners and the count</summary>')
+        prompt, answer = reading.split('<summary>Show the corners and the count\n')
         self.assertIn('AB and AC are red. BC is blue.', prompt)
         self.assertIn('B and C', answer)
         self.assertIn('6 × 6 = 36', answer)

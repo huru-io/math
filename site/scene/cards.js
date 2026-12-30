@@ -27,8 +27,10 @@ export function cards(hero, moved) {
     current = now;
     fit();
     if (changing) {
-      // Keep the horizontal snap and keyboard focus intact.
-      row.scrollIntoView({block: 'start', inline: 'nearest', behavior: 'instant'});
+      // A tall card can push the focused controls below the viewport.
+      const active = document.activeElement;
+      if (bar.contains(active)) active.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
+      else row.scrollIntoView({block: 'start', inline: 'nearest', behavior: 'instant'});
     }
     dots.forEach((dot, i) => i === now ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current'));
     // Not disabled: a button that is disabled while focused drops the keyboard reader's place.
