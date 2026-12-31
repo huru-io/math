@@ -67,26 +67,61 @@ export function cards(hero, moved) {
     event.preventDefault();
     go(to, true);
   });
-  row.addEventListener('scroll', () => { mark(); moved(); }, {passive: true});
   // Writing either scroll axis can cancel a smooth scroll on the other one.
   // Clear vertical overflow only once the row has reached a snap point.
-  row.addEventListener('scrollend', () => {
-    interrupt();
+  function clearOverflow() {
     if (row.scrollTop !== 0 && Math.abs(place() - current) * step() <= 1) row.scrollTop = 0;
+  }
+  let idle, deferred = false;
+  function checkIdle() {
+    deferred = !!grip;
+    if (deferred) return; // Recheck when this press ends, even without a drag.
+    const remaining = pendingUntil - performance.now();
+    if (remaining > 0) idle = setTimeout(checkIdle, Math.ceil(remaining));
+    else clearOverflow();
+  }
+  function endGrip() {
+    grip = null;
+    if (deferred) {
+      deferred = false;
+      idle = setTimeout(checkIdle, 150);
+    }
+  }
+  row.addEventListener('scroll', () => {
+    mark();
+    moved();
+    if (!('onscrollend' in row)) {
+      clearTimeout(idle);
+      deferred = false;
+      if (row.scrollTop !== 0) idle = setTimeout(checkIdle, 150);
+    }
+  }, {passive: true});
+  row.addEventListener('scrollend', () => {
+    // The previous scroll may end while the new slide is still at its start.
+    // Leave both axes alone until arrival, interruption or the choice deadline.
+    if (performance.now() < pendingUntil) return;
+    interrupt();
+    clearOverflow();
   });
   addEventListener('wheel', interrupt, {capture: true, passive: true});
   addEventListener('touchmove', interrupt, {capture: true, passive: true});
-  let wide = row.clientWidth;
+  let wide = row.clientWidth, grip = null, release = null;
+  function dragLeft() {
+    // Keep the press anchored to its card even if the width changed before capture.
+    const width = row.clientWidth;
+    const from = grip.width === width ? grip.from : grip.from * width / grip.width;
+    return from - grip.moved * (grip.inside ? 1 : step() / Math.min(innerWidth * .6, 420));
+  }
   new ResizeObserver(() => {
     if (row.clientWidth === wide) return;
     wide = row.clientWidth;
     const card = performance.now() < pendingUntil ? aimed : current;
-    row.scrollTo({left: Math.max(card, 0) * wide, behavior: 'instant'});
+    const left = grip && grip.moved !== null ? dragLeft() : Math.max(card, 0) * wide;
+    row.scrollTo({left, behavior: 'instant'});
     moved();
   }).observe(row);
 
   // Fingers swipe the row natively. A mouse drags it, and a finger may also swipe over the background.
-  let grip = null, release = null;
   const clearRelease = () => { release = null; };
   addEventListener('pointerdown', event => {
     pointers.add(event.pointerId);
@@ -103,12 +138,12 @@ export function cards(hero, moved) {
     if (grip && event.pointerId !== grip.id) return;
     // The same pointer may have been released outside the window.
     if (grip) {
-      grip = null;
+      endGrip();
       row.classList.remove('held');
     }
     const inside = row.contains(event.target), touch = event.pointerType === 'touch';
     if (event.button || touch === inside || event.target.closest('button')) return;
-    grip = {id: event.pointerId, x: event.clientX, from: row.scrollLeft, card: near(), inside, moved: null, when: event.timeStamp};
+    grip = {id: event.pointerId, x: event.clientX, from: row.scrollLeft, width: row.clientWidth || 1, card: near(), inside, moved: null, when: event.timeStamp};
   });
   addEventListener('pointermove', event => {
     if (event.buttons === 0) pointers.delete(event.pointerId);
@@ -128,12 +163,12 @@ export function cards(hero, moved) {
     }
     grip.moved = by;
     // Over the wide background a third of the way across is a whole card.
-    row.scrollLeft = grip.from - by * (grip.inside ? 1 : step() / Math.min(innerWidth * .6, 420));
+    row.scrollLeft = dragLeft();
   }, {passive: true});
   const drop = event => {
     if (!grip || event.pointerId !== grip.id) return;
     const {moved: by, card, when} = grip, flick = Math.abs(by) > 30 && event.timeStamp - when < 350;
-    grip = null;
+    endGrip();
     if (by === null) return; // Zero means a drag came back to its starting point.
     if (event.type === 'pointerup') release = {id: event.pointerId, until: performance.now() + 100};
     const to = flick || Math.abs(place() - card) > .3 ? card - Math.sign(by) : card;
