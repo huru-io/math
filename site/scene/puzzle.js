@@ -90,6 +90,18 @@ export function puzzle() {
   const spread = fold.querySelector('.spread'), change = fold.querySelector('.switch-base');
   let base = -1, apex = -1, allOpen = false, lastSwitch = null;
 
+  function keepNames(text) {
+    const words = document.createElement('span');
+    for (const part of text.split(/(\d-\d(?:-\d)?)/)) {
+      if (!/^\d-\d/.test(part)) { words.append(part); continue; }
+      const label = document.createElement('span');
+      label.className = 'dot-name';
+      label.textContent = part;
+      words.append(label);
+    }
+    return words;
+  }
+
   function trace() {
     const active = !fold.hidden && base >= 0;
     svg.classList.toggle('tracing', active);
@@ -124,8 +136,11 @@ export function puzzle() {
     const other = single(red.map((value,i) => i === base ? !value : value)).length;
     const total = lastSwitch ? `Total was ${other}, now ${current}.`
       : `Total now ${current}, after the switch ${other}.`;
-    guide.textContent = action + outcome + '. ' + (apex < 0
-      ? 'Choose a third corner to trace a triangle.' : 'Tracing ' + name([a,b,apex]) + '.') + ' ' + total;
+    const line = document.createElement('span');
+    line.className = 'switch-total';
+    line.textContent = total;
+    guide.replaceChildren(keepNames(action + outcome + '. ' + (apex < 0
+      ? 'Choose a third corner to trace a triangle.' : 'Tracing ' + name([a,b,apex]) + '.') + ' '), line);
     const label = (x,y,i,r = 12) => `<circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y}" dy=".35em">${i+1}</text>`;
     const edge = (value,d) => `<g class="${colour(value)}"><path d="${d}"/></g>`;
     // Keep the original positions in view even when the board is above the dialog viewport.
@@ -240,7 +255,7 @@ export function puzzle() {
     }
     count.textContent = `${verdict}${found.length} single-colour triangle${found.length === 1 ? '' : 's'}.`;
     end.textContent = ENDS[size][found.length] ?? '';
-    list.textContent = listLabel + (found.map(dots => `${name(dots)} ${kind(dots)}`).join(', ') || 'none');
+    list.replaceChildren(keepNames(listLabel + (found.map(dots => `${name(dots)} ${kind(dots)}`).join(', ') || 'none')));
   }
   function flip(i) {
     revealed = false;

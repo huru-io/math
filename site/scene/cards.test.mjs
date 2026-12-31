@@ -69,34 +69,40 @@ for (const mode of ['native', 'focused']) {
   });
 }
 
-function gesture(t, pointerType = 'touch') {
+function gesture(t, pointerType = 'touch', count = 2, smooth = false) {
+  let resize;
   let now = 50;
   const events = {}, classes = new Set();
   const element = () => ({
     events: {}, addEventListener(name, fn) { this.events[name] = fn; },
     setAttribute() {}, removeAttribute() {}, closest() { return null; },
   });
+  const next = element();
   const row = Object.assign(element(), {
-    style: {}, clientWidth: 320, scrollLeft: 0,
-    children: [0, 320].map(offsetLeft => ({
-      offsetLeft, dataset: {}, getBoundingClientRect: () => ({height: 360}),
+    scrollIntoView() {}, scrollTop: 0, style: {}, clientWidth: 320, scrollLeft: 0,
+    children: Array.from({length: count}, (_, i) => ({
+      get offsetLeft() { return i * row.clientWidth; }, dataset: {}, getBoundingClientRect: () => ({height: 360}),
     })),
     contains: target => target === row,
     classList: {
       add: name => classes.add(name), contains: name => classes.has(name),
       remove: name => classes.delete(name),
     },
-    scrollTo({left}) { this.scrollLeft = left; },
+    scrollTo({left, behavior}) { if (behavior === 'instant') this.scrollLeft = left; },
   });
   const picker = Object.assign(element(), {
-    querySelector: () => ({querySelectorAll: () => [element(), element()]}),
+    querySelector: () => ({contains: () => false, querySelectorAll: key =>
+      key === '.dot' ? Array.from({length: count}, element) : [element(), next]}),
   });
   const hero = Object.assign(element(), {
     querySelector: selector => selector === '.cards' ? row : picker, querySelectorAll: () => [],
   });
   for (const [key, value] of Object.entries({
-    performance: {now: () => now}, matchMedia: () => ({matches: true}), getSelection: () => null, innerWidth: 390,
-    ResizeObserver: class { observe() {} }, addEventListener(name, fn) { events[name] = fn; },
+    document: {}, performance: {now: () => now}, matchMedia: () => ({matches: !smooth}), getSelection: () => null, innerWidth: 390,
+    ResizeObserver: class {
+      constructor(fn) { this.fn = fn; }
+      observe(target) { if (target === row) resize = this.fn; }
+    }, addEventListener(name, fn) { events[name] = fn; },
   })) {
     const old = Object.getOwnPropertyDescriptor(globalThis, key);
     t.after(() => {
@@ -140,7 +146,40 @@ function gesture(t, pointerType = 'touch') {
     assert.equal(row.scrollLeft, 0);
   };
   return {events, hero, row, picker, link, at, down, enter, start, finish, blocked, settled,
-    advance(ms) { now += ms; }};
+    advance(ms) { now += ms; },
+    next() { next.events.click(); },
+    resize(width) { row.clientWidth = width; resize(); },
+    position(card) { row.scrollLeft = card * row.clientWidth; row.events.scroll(); },
+    key(key) {
+      const event = {key, target: row, preventDefault() {}};
+      events.keydown(event);
+      picker.events.keydown(event);
+    }};
+}
+
+const slides = [
+  ...[101, 499, 100].map(delay => [`Next again at the edge, resize after ${400 + delay} ms`, 2, 0, g => {
+    g.next(); g.advance(400); g.next(); g.advance(delay);
+  }]),
+  ['End reached then left', 3, 1, g => { g.key('End'); g.position(1.5); g.position(1.49); }],
+  ['Home reached then left', 3, 1, g => { g.position(2); g.key('Home'); g.position(.49); g.position(.51); }],
+  ['cancel without movement', 3, 0, g => { g.next(); g.events.pointercancel({pointerId: 1, type: 'pointercancel'}); }],
+  ['End crossing the middle', 3, 2, g => { g.key('End'); g.position(1); }],
+  ['second choice renews the deadline', 3, 2, g => { g.next(); g.advance(400); g.next(); g.advance(499); }],
+  ['Next still pending at 499 ms', 2, 1, g => { g.next(); g.advance(499); }],
+];
+for (const [name, count, expected, choose] of slides) {
+  test(`resize during a slide: ${name}`, t => {
+    const g = gesture(t, 'mouse', count, true);
+    choose(g);
+    g.resize(303);
+    const positions = [g.row.scrollLeft];
+    g.row.events.scroll();
+    positions.push(g.row.scrollLeft);
+    g.row.events.scrollend();
+    positions.push(g.row.scrollLeft);
+    assert.deepEqual(positions, Array(3).fill(expected * 303));
+  });
 }
 
 for (const pointerType of ['mouse', 'touch']) {
@@ -257,6 +296,26 @@ test('lost mouse capture frees the background for a touch drag', t => {
   g.events.pointerup({...touch, clientX: 60, type: 'pointerup', timeStamp: 80});
   assert.equal(g.row.scrollLeft, 320);
 });
+
+for (const buttons of [0, 1]) {
+  test(`Home and resize after lost mouse capture with buttons=${buttons}`, t => {
+    const g = gesture(t, 'mouse', 2, true);
+    g.start();
+    g.row.events.lostpointercapture({pointerId: 1, target: g.row, timeStamp: 500});
+    // No pointerup for the mouse. A different pointer completes a swipe.
+    g.advance(500);
+    const touch = {...g.at(120), pointerType: 'touch', pointerId: 2, target: g.hero, timeStamp: 550};
+    g.down(touch);
+    g.events.pointermove({...touch, clientX: 60, buttons: 1});
+    g.events.pointerup({...touch, clientX: 60, type: 'pointerup', timeStamp: 580, buttons: 0});
+    g.position(1);
+    g.row.events.scrollend();
+    g.events.pointermove({...g.at(85), buttons, timeStamp: 900});
+    g.key('Home');
+    g.resize(303);
+    assert.equal(g.row.scrollLeft, buttons === 0 ? 0 : 303);
+  });
+}
 
 test('card navigation leaves keys on links and summaries alone', t => {
   const g = gesture(t);

@@ -8,8 +8,11 @@ function setup(t) {
     events: {}, attrs: {}, dataset: {}, children: [], nodes: {},
     classList: {toggle() {}}, showModal() {}, focus() {}, scrollIntoView() {},
     get firstChild() {return this.children[0];},
-    replaceChildren() {this.children = [];},
-    append(...items) {this.children.push(...items);},
+    replaceChildren(...items) {this.children = []; this.append(...items);},
+    append(...items) {
+      this.children.push(...items);
+      this.textContent = this.children.map(item => item.textContent ?? item).join('');
+    },
     setAttribute(key,value) {this.attrs[key] = value;},
     removeAttribute(key) {delete this.attrs[key];},
     querySelector(key) {return this.nodes[key] ??= element();},
@@ -158,6 +161,7 @@ test('explore, trace, switch, cancel and clear on restart, prediction or resize'
 test('the list names what it counts and stays hidden during prediction', t => {
   const {get} = setup(t);
   const list = get('.found span');
+  checkNames(list.children[0]);
   assert.match(list.textContent, /^Single-colour triangles: \d-\d-\d/);
   get('.predict').click();
   assert.equal(list.textContent, '');
@@ -242,7 +246,11 @@ test('all 15 lines in both directions separate each triangle from the board tota
         assert.deepEqual(colours(), switched ? after : before);
         assert.equal(parseInt(counter.children[1].textContent), switched ? to : from);
         const sentence = switched ? `Total was ${from}, now ${to}.` : `Total now ${from}, after the switch ${to}.`;
-        if (!guide.textContent.includes(sentence)) wrongTotals++;
+        const [words,line] = guide.children;
+        checkNames(words);
+        assert.equal(line.className, 'switch-total');
+        assert.equal(line.textContent, sentence);
+        if (!guide.textContent.endsWith(' ' + sentence)) wrongTotals++;
         for (const button of leaves.children) {
           const c = Number(button.dataset.dot);
           const was = mono(before,a,b,c), now = mono(after,a,b,c);
@@ -257,4 +265,25 @@ test('all 15 lines in both directions separate each triangle from the board tota
     }
   }
   assert.deepEqual({cases, wrongTotals, wrongPanels}, {cases: 240, wrongTotals: 0, wrongPanels: 0});
+});
+
+test('the total sits next to the panels and wraps only between words', () => {
+  const page = readFileSync(new URL('../page.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../cards/triangles.html', import.meta.url), 'utf8');
+  assert.match(html, /<div class="leaves"><\/div>\s*<p class="guide" aria-live="polite">/);
+  assert.match(page, /\.fold \.guide\{[^}]*display:flex;flex-direction:column/);
+  const style = page.match(/\.guide \.switch-total\{([^}]+)\}/)?.[1];
+  assert.match(style, /order:-1/);
+  assert.match(style, /font-size:1\.125rem/);
+  assert.match(style, /overflow-wrap:normal/);
+});
+
+function checkNames(words) {
+  const names = words.children.filter(item => item.className === 'dot-name');
+  assert.deepEqual(names.map(item => item.textContent), words.textContent.match(/\d-\d(?:-\d)?/g));
+}
+
+test('line and triangle names stay together', () => {
+  const page = readFileSync(new URL('../page.html', import.meta.url), 'utf8');
+  assert.match(page, /\.dot-name\{white-space:nowrap\}/);
 });
