@@ -286,6 +286,22 @@ test('a mouse drag captures the row only after crossing the threshold', t => {
   assert.deepEqual(captures, [1]);
 });
 
+test('the grip releases when the mouse returns with no button down', t => {
+  const g = gesture(t, 'mouse'), captures = [];
+  g.row.setPointerCapture = id => captures.push(id);
+  g.down();
+  g.events.pointermove({...g.at(116), buttons: 1});
+  // Released outside the window, with no pointerup, blur or cancel.
+  g.events.pointermove({...g.at(60), buttons: 0});
+  g.settled();
+  assert.deepEqual(captures, []);
+  const touch = {...g.at(120), pointerType: 'touch', pointerId: 2, target: g.hero};
+  g.down(touch);
+  g.events.pointermove({...touch, clientX: 60, buttons: 1});
+  g.events.pointerup({...touch, clientX: 60, type: 'pointerup', timeStamp: 80});
+  assert.equal(g.row.scrollLeft, 320);
+});
+
 test('lost mouse capture frees the background for a touch drag', t => {
   const g = gesture(t, 'mouse');
   g.start();

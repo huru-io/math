@@ -12,3 +12,21 @@
 <h3>5. Find a start that fails <span>Checked in Lean and by hand</span></h3>
 <p>From <em>n</em> = 61,030,304 onward, a central pattern of fewer than 21.1966% of <em>n</em> queens leaves too little diagonal capacity even for rational shares (fractions of whole numbers). Lean checks this obstruction. Lemma 2.1, proved by hand, shows that if arbitrary real weights worked, rational ones would too. Whole queens already count as rational shares.</p>
 </details>
+<details class="guarantee runaway">
+<summary>The runaway queen</summary>
+<p class="goal" id="return-goal">Put the missing queen back so no two queens share a row, column or diagonal.</p>
+<div class="paper starts" role="img" aria-label="Four rows of four squares. The first row is empty. The next three rows have queens in columns 4, 1 and 3.">
+<div class="mini" aria-hidden="true">
+<span></span><span class="b"></span><span></span><span class="b"></span>
+<span class="b"></span><span></span><span class="b"></span><span>♛</span>
+<span>♛</span><span class="b"></span><span></span><span class="b"></span>
+<span class="b"></span><span></span><span class="b">♛</span><span></span>
+</div>
+</div>
+<div class="play" hidden>
+<div class="board" role="group" aria-labelledby="return-goal"></div>
+<p role="status" aria-atomic="true"></p>
+<div class="do"><button type="button" class="pill undo">Undo</button><button type="button" class="pill another" hidden>Play again</button></div>
+<p class="result" hidden>There are exactly two ways to place four nonattacking queens on an empty 4 by 4 board. You found one.</p>
+</div>
+</details>

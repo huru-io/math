@@ -131,7 +131,10 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(page.replace("\n", "").count(start), 1)
         card = page.split('id="workshop-queens"')[1].split("</li>")[0]
         intro, rest = card.split('<details class="guarantee">')
-        reading, foot = rest.split("</details>")
+        reading, after = rest.split("</details>", 1)
+        runaway, foot = after.split("</details>")
+        self.assertTrue(runaway.strip().startswith('<details class="guarantee runaway">'))
+        self.assertIn("<summary>The runaway queen</summary>", runaway)
         self.assertIn("11.23095%", intro)
         self.assertEqual(re.findall(r'<span class="version">([^<]+)</span>', card),
                          ["v0.2.3 · Lean v4.35.0"])
