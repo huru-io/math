@@ -77,7 +77,7 @@ function gesture(t, pointerType = 'touch', count = 2, smooth = false) {
     events: {}, addEventListener(name, fn) { this.events[name] = fn; },
     setAttribute() {}, removeAttribute() {}, closest() { return null; },
   });
-  const next = element();
+  const next = element(), dots = Array.from({length: count}, element);
   const row = Object.assign(element(), {
     scrollIntoView() {}, scrollTop: 0, style: {}, clientWidth: 320, scrollLeft: 0,
     children: Array.from({length: count}, (_, i) => ({
@@ -92,7 +92,7 @@ function gesture(t, pointerType = 'touch', count = 2, smooth = false) {
   });
   const picker = Object.assign(element(), {
     querySelector: () => ({contains: () => false, querySelectorAll: key =>
-      key === '.dot' ? Array.from({length: count}, element) : [element(), next]}),
+      key === '.dot' ? dots : [element(), next]}),
   });
   const hero = Object.assign(element(), {
     querySelector: selector => selector === '.cards' ? row : picker, querySelectorAll: () => [],
@@ -147,6 +147,7 @@ function gesture(t, pointerType = 'touch', count = 2, smooth = false) {
   };
   return {events, hero, row, picker, link, at, down, enter, start, finish, blocked, settled,
     advance(ms) { now += ms; },
+    dot(i) { dots[i].events.click(); },
     next() { next.events.click(); },
     resize(width) { row.clientWidth = width; resize(); },
     position(card) { row.scrollLeft = card * row.clientWidth; row.events.scroll(); },
@@ -156,6 +157,66 @@ function gesture(t, pointerType = 'touch', count = 2, smooth = false) {
       picker.events.keydown(event);
     }};
 }
+
+test('a late scrollend cannot cancel the second dot at a vertical offset', t => {
+  const g = gesture(t, 'mouse', 2, true);
+  const row = g.row;
+  row.onscrollend = null;
+  // A taller neighbouring card can overflow the fitted row. Focusing a
+  // link or scrolling a match into view can shift that row vertically.
+  let top = 0, destination;
+  Object.defineProperty(row, 'scrollTop', {
+    get: () => top,
+    set(value) { top = value; destination = undefined; }, // A write cancels smooth scrolling.
+  });
+  row.scrollTo = ({left, behavior}) => {
+    assert.equal(behavior, 'smooth');
+    destination = left;
+  };
+  row.scrollTop = 20;
+  g.dot(1);
+  assert.equal(destination, 320);
+  g.advance(2);
+  row.events.scrollend();
+  if (destination !== undefined) g.position(destination / row.clientWidth);
+  assert.deepEqual([row.scrollLeft, row.scrollTop], [320, 20]);
+  row.events.scrollend();
+  assert.equal(row.scrollTop, 0);
+});
+
+for (const choice of ['dot', 'Next', 'ArrowRight']) {
+  test(`a late scrollend leaves the slide and resize target intact after ${choice}`, t => {
+    const g = gesture(t, 'mouse', 2, true);
+    g.row.onscrollend = null;
+    g.row.scrollTop = 20;
+    if (choice === 'dot') g.dot(1);
+    else if (choice === 'Next') g.next();
+    else g.key(choice);
+    const offsets = [];
+    for (const delay of [2, 16]) {
+      g.advance(delay);
+      g.position(0);
+      g.row.events.scrollend();
+      offsets.push(g.row.scrollTop);
+    }
+    g.resize(303);
+    assert.deepEqual([offsets, g.row.scrollLeft], [[20, 20], 303]);
+    g.row.events.scroll();
+    g.row.events.scrollend();
+    assert.equal(g.row.scrollTop, 0);
+  });
+}
+
+test('a wheel interrupts the choice before scrollend', t => {
+  const g = gesture(t, 'mouse', 2, true);
+  g.row.onscrollend = null;
+  g.row.scrollTop = 28;
+  g.dot(1);
+  g.events.wheel();
+  g.row.events.scrollend();
+  g.resize(303);
+  assert.deepEqual([g.row.scrollTop, g.row.scrollLeft], [0, 0]);
+});
 
 const slides = [
   ...[101, 499, 100].map(delay => [`Next again at the edge, resize after ${400 + delay} ms`, 2, 0, g => {
@@ -396,4 +457,114 @@ test('touch near a crossing asks for a clearer tap and leaves the puzzle unchang
     assert.doesNotMatch(status.children[2].textContent, /Tap nearer/);
     box.querySelector('.fewer').events.click();
   }
+});
+
+test('a slow drag keeps its distance through a width change and release', t => {
+  const g = gesture(t, 'mouse');
+  g.down(g.at(240));
+  g.events.pointermove(g.at(130));
+  g.row.events.scroll();
+  g.resize(303);
+  assert.equal(g.row.scrollLeft, 110);
+  g.events.pointerup({...g.at(130), type: 'pointerup', timeStamp: 500});
+  assert.equal(g.row.scrollLeft, 303);
+  assert.ok(g.blocked());
+});
+
+test('a width change before capture keeps the press on the same card', t => {
+  const g = gesture(t, 'mouse', 3);
+  g.position(1);
+  g.down();
+  g.events.pointermove(g.at(114));
+  g.resize(480);
+  g.events.pointermove(g.at(110));
+  assert.equal(g.row.scrollLeft, 490);
+  g.events.pointerup({...g.at(110), type: 'pointerup', timeStamp: 500});
+  assert.equal(g.row.scrollLeft, 480);
+});
+
+test('without scrollend a settled row clears vertical overflow after scrolling stops', t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const g = gesture(t, 'mouse', 3, true);
+  g.key('End');
+  g.row.scrollTop = 28;
+  g.position(1);
+  t.mock.timers.tick(50);
+  assert.equal(g.row.scrollTop, 28);
+  g.position(1.4);
+  t.mock.timers.tick(500);
+  assert.equal(g.row.scrollTop, 28);
+  g.position(2);
+  t.mock.timers.tick(500);
+  assert.equal(g.row.scrollTop, 0);
+});
+
+test('a move can see the new width before the resize callback', t => {
+  const g = gesture(t, 'mouse', 3);
+  g.position(1);
+  g.down();
+  g.row.clientWidth = 480;
+  g.events.pointermove(g.at(110));
+  assert.equal(g.row.scrollLeft, 490);
+  g.resize(480);
+  assert.equal(g.row.scrollLeft, 490);
+});
+
+function shifted(t) {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const g = gesture(t, 'mouse', 2, true);
+  g.row.scrollTop = 28;
+  g.position(0);
+  g.wait = ms => { g.advance(ms); t.mock.timers.tick(ms); };
+  return g;
+}
+
+for (const end of ['pointerup', 'pointercancel']) {
+  test(`without scrollend a held press without a drag clears overflow after ${end}`, t => {
+    const g = shifted(t);
+    g.down();
+    g.wait(200);
+    assert.equal(g.row.scrollTop, 28);
+    g.events[end]({...g.at(120), type: end});
+    g.wait(160);
+    assert.equal(g.row.scrollTop, 0);
+    assert.ok(!g.blocked());
+  });
+}
+
+test('without scrollend a pending choice expires without another scroll', t => {
+  const g = shifted(t);
+  g.next();
+  g.wait(150);
+  g.wait(349);
+  assert.equal(g.row.scrollTop, 28);
+  g.wait(2);
+  assert.equal(g.row.scrollTop, 0);
+});
+
+test('without scrollend a second press before the timer delays the check until release', t => {
+  const g = shifted(t);
+  g.down();
+  g.wait(40);
+  g.events.pointerup({...g.at(120), type: 'pointerup'});
+  g.wait(60);
+  g.down();
+  g.wait(200);
+  assert.equal(g.row.scrollTop, 28);
+  g.events.pointerup({...g.at(120), type: 'pointerup'});
+  g.wait(160);
+  assert.equal(g.row.scrollTop, 0);
+});
+
+test('without scrollend a drag ending exactly at a snap needs no further scroll', t => {
+  const g = shifted(t);
+  g.down();
+  g.events.pointermove(g.at(-200));
+  g.row.events.scroll();
+  g.wait(400);
+  assert.equal(g.row.scrollTop, 28);
+  g.events.pointerup({...g.at(-200), type: 'pointerup', timeStamp: 450});
+  g.wait(160);
+  assert.equal(g.row.scrollLeft, 320);
+  assert.equal(g.row.scrollTop, 0);
 });
