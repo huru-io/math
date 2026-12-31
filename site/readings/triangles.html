@@ -18,7 +18,7 @@
 </svg>
 </summary>
 <p><strong>B and C.</strong> Both ends of the blue side meet a red side. Swap the colours and the same thing happens. Every triangle with both colours has exactly two mixed corners.</p>
-<p>Now join all six dots. Each dot has five lines. Two red lines and three blue ones give 2 × 3 = 6 red–blue pairs, as do three red and two blue. A split of one and four gives four, and five of one colour gives none.</p>
+<p>Now take any six dots and join every pair in red or blue. Each dot has five lines. Two red lines and three blue ones give 2 × 3 = 6 red–blue pairs, as do three red and two blue. A split of one and four gives four, and five of one colour gives none.</p>
 <p>Join the free ends of each pair to see the triangle it belongs to. Each pair makes one mixed corner. Across six dots that’s at most <strong>6 × 6 = 36</strong> mixed corners. With two per mixed triangle, at most <strong>36 ÷ 2 = 18</strong> triangles use both colours.</p>
 <p>There are 20 ways to choose three dots (6 × 5 × 4 choices, with each triple counted six times). That leaves at least <strong>20 − 18 = 2</strong> single-colour triangles.</p>
 </details>
@@ -52,9 +52,42 @@
 </details>
 </details>
 </details>
+<details class="guarantee sixth">
+<summary>The sixth dot</summary>
+<p>Start with the thick red pentagon and the thin blue star. Neither has a triangle of its own colour. Keep line 1–2 red. Add dot 6 in the middle and join it to every outer dot in red.</p>
+<p>Every single-colour triangle now uses dot 6. Can you leave just two by changing only the lines to 6?</p>
+<p class="paper">On paper, try blue lines from 6 to dots 3, 4 and 5. Only numbered dots count as corners. Trace the red triangle 1–2–6 and the blue triangle 3–5–6. Can you find any others?</p>
+<p class="hint" hidden>Choose an outer dot to switch its line to 6. Only numbered dots count as corners.</p>
+<div class="fan" role="group" aria-label="Five outer dots joined to dot 6">
+<svg viewBox="0 0 320 320" role="img" aria-label="The red rim and blue star stay fixed. Five lines run to the centre.">
+<path class="outline"/>
+<path class="red" d="M160 32L282 121L235 264L85 264L38 121Z"/>
+<path class="blue" d="M160 32L235 264L38 121L282 121L85 264Z"/>
+<g class="spokes">
+<line class="red" x1="160" y1="160" x2="160" y2="32"/>
+<line class="red" x1="160" y1="160" x2="282" y2="121"/>
+<line class="red" x1="160" y1="160" x2="235" y2="264"/>
+<line class="red" x1="160" y1="160" x2="85" y2="264"/>
+<line class="red" x1="160" y1="160" x2="38" y2="121"/>
+</g>
+<circle cx="160" cy="160" r="17"/><text x="160" y="166">6</text>
+<g class="labels"><circle cx="160" cy="32" r="16"/><text x="160" y="38">1</text>
+<circle cx="282" cy="121" r="16"/><text x="282" y="127">2</text>
+<circle cx="235" cy="264" r="16"/><text x="235" y="270">3</text>
+<circle cx="85" cy="264" r="16"/><text x="85" y="270">4</text>
+<circle cx="38" cy="121" r="16"/><text x="38" y="127">5</text></g>
+</svg></div>
+<div class="play" hidden>
+<p role="status"></p>
+<p>Choose a triangle to trace it.</p>
+<div class="traces"></div>
+<button type="button" class="pill reset">Start again</button>
+<p class="won" hidden>Two is the fewest possible, even if you can change every line.</p>
+</div>
+</details>
 <details class="guarantee shared-line">
 <summary>Which triangles change when you switch one line?</summary>
-<p>Pick line 1–2 on the starting six dots. Imagine lifting the triangles off the drawing, one at a time. Each has the same thin blue base. Its third corner can be 3, 4, 5 or 6.</p>
+<p>Start with the picture from <strong>Can you get below two?</strong> All six dots sit around the outside, and line 1–2 is thin and blue. Imagine lifting off the four triangles that share this base, one at a time. Their third corners are 3, 4, 5 and 6.</p>
 <svg class="corners" viewBox="0 0 260 200" role="img" aria-label="Four copies of blue line 1–2. The sides to dot 3 are red and blue, to 4 both red, to 5 both blue, to 6 blue and red.">
 <g fill="none" stroke-linejoin="round">
 <path stroke="var(--blue)" stroke-width="3" d="M20 80H108L64 24 M152 80H240 M20 180H108L64 124Z M152 180H240 M152 180L196 124"/>

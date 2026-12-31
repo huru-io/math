@@ -9,6 +9,7 @@ import {copies} from './copies.js';
 import plain from './plain.js';
 import {puzzle} from './puzzle.js';
 import {pairs} from './pairs.js';
+import {sixth} from './sixth.js';
 import {runaway} from './runaway.js';
 import {squares} from './squares.js';
 import {clamp, ease} from './tools.js';
@@ -202,6 +203,7 @@ function start(canvas, box, button, picker) {
 const quiet = (run, options) => window.requestIdleCallback ? requestIdleCallback(run, options) : setTimeout(run, 60);
 puzzle();
 pairs();
+sixth();
 squares();
 copies();
 const missing = document.querySelector('.runaway');

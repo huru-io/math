@@ -120,6 +120,17 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .fan button:nth-of-type(3){left:74%;top:82%}
 .fan button:nth-of-type(4){left:26%;top:82%}
 .fan button:nth-of-type(5){left:12%;top:38%}
+.sixth svg{display:block;width:100%;fill:none;stroke-linejoin:round}
+.sixth .red{stroke:var(--red);stroke-width:6}
+.sixth .blue{stroke:var(--blue);stroke-width:3}
+.sixth circle{fill:var(--ink)}
+.sixth text{fill:var(--paper);font-size:20px;font-weight:650;text-anchor:middle}
+.sixth .outline{stroke:var(--ink);stroke-width:15;opacity:.4}
+.sixth [role=status]{font-weight:650}
+.sixth .traces{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem .5rem}
+.sixth .traces button{padding-inline:.65rem}
+.sixth .traces [aria-pressed=true]{color:var(--paper);background:var(--ink)}
+.sixth .reset{margin-left:.5rem}
 .pair-total{text-align:center;font-variant-numeric:tabular-nums;margin-bottom:1rem}
 .pair-total p{min-height:2.84em;margin-top:.25rem}
 /* No padding on top: the status line sticks to the edge, and nothing shows above it. */
@@ -212,7 +223,7 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .puzzle .crown{fill:var(--queen)}.puzzle .hit{fill:var(--red)}.puzzle .bad{stroke:var(--red);stroke-width:5}
 .puzzle details p+p{margin-top:.5rem}
 .board button:focus-visible{outline:3px solid var(--signal);outline-offset:-3px}
-.runaway .goal{margin-bottom:.85rem}
+.runaway .goal + p{margin-bottom:.85rem}
 @media(prefers-color-scheme:dark){.runaway{--tile-a:#141918;--tile-b:#435551}}
 .runaway .board{width:min(100%,16rem)}
 .runaway .board .returned path{fill:var(--signal)}
@@ -256,6 +267,7 @@ h1{font-size:12.4vw;margin:.6rem 0}
 .card .foot{grid-column:1}
 footer{padding:1.5rem 0}
 }
+@media(max-width:30rem){.runaway .do{margin-top:.75rem}}
 @media(max-width:23rem){header{font-size:.75rem}.brand{gap:.3rem}.brand span{padding-left:.3rem}}
 </style>
 <noscript><style>.cards{display:block;cursor:auto}.steps[hidden],.try[hidden]{display:none}.card+.card{border-top:1px solid var(--rule)}@media(min-width:46.01rem){.still{top:max(3rem,24vw - var(--stage)/2)}}</style></noscript>
@@ -274,7 +286,7 @@ $picker
 $puzzles
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
-<div class="foot"><span>Site version v0.1.27</span></div>
+<div class="foot"><span>Site version v0.1.28</span></div>
 <div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>
