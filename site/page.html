@@ -212,6 +212,16 @@ figcaption{margin-top:.6rem;font-size:.8rem;line-height:1.35;text-wrap:balance}
 .puzzle .crown{fill:var(--queen)}.puzzle .hit{fill:var(--red)}.puzzle .bad{stroke:var(--red);stroke-width:5}
 .puzzle details p+p{margin-top:.5rem}
 .board button:focus-visible{outline:3px solid var(--signal);outline-offset:-3px}
+.runaway .goal{margin-bottom:.85rem}
+@media(prefers-color-scheme:dark){.runaway{--tile-a:#141918;--tile-b:#435551}}
+.runaway .board{width:min(100%,16rem)}
+.runaway .board .returned path{fill:var(--signal)}
+.runaway .board .trail::before{content:"";grid-area:1/1;width:28%;aspect-ratio:1;border-radius:50%;background:var(--red)}
+.runaway .board svg{grid-area:1/1}
+.runaway .another[hidden]{display:none}
+.runaway .do{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.runaway [role=status]{min-height:3.1em;text-align:center}
+.runaway .undo:disabled{opacity:.55;cursor:default}
 .puzzle summary{min-height:44px;display:flex;align-items:center;margin-top:.6rem;font-size:.875rem;cursor:pointer;text-decoration:underline;text-underline-offset:.24em}
 .puzzle summary:focus-visible{outline:3px solid var(--signal);outline-offset:-3px}
 .puzzle .only{margin-top:.6rem}
@@ -264,7 +274,7 @@ $picker
 $puzzles
 </main>
 <footer><div class="foot"><a class="brand" href="https://huru.io/" aria-label="Huru home">$logo</a><span>Math Foundry is an experimental Huru project.</span>$source_link</div>
-<div class="foot"><span>Site version v0.1.26</span></div>
+<div class="foot"><span>Site version v0.1.27</span></div>
 <div class="foot elsewhere"><p>Elsewhere: <a href="https://palomar-registry.org/" rel="noopener noreferrer">Palomar</a>, an independent public registry of mathematical results whose proofs were checked in Lean.</p></div></footer>
 <script src="$script" defer fetchpriority="low"></script>
 </body>

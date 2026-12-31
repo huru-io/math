@@ -113,6 +113,7 @@ export function cards(hero, moved) {
   addEventListener('pointermove', event => {
     if (event.buttons === 0) pointers.delete(event.pointerId);
     if (!grip || event.pointerId !== grip.id) return;
+    if (event.pointerType === 'mouse' && event.buttons === 0) return drop(event);
     const by = event.clientX - grip.x;
     if (grip.moved === null) {
       if (Math.abs(by) < 7) return;

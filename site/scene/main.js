@@ -9,6 +9,7 @@ import {copies} from './copies.js';
 import plain from './plain.js';
 import {puzzle} from './puzzle.js';
 import {pairs} from './pairs.js';
+import {runaway} from './runaway.js';
 import {squares} from './squares.js';
 import {clamp, ease} from './tools.js';
 import * as front from './front.js';
@@ -203,6 +204,11 @@ puzzle();
 pairs();
 squares();
 copies();
+const missing = document.querySelector('.runaway');
+if (missing) {
+  const data = document.querySelector('#try-queens template.data');
+  if (data) runaway(missing, JSON.parse(data.content.textContent).finished_boards_as_columns_by_row);
+}
 const hero = document.querySelector('.hero');
 if (hero) {
   let follow = () => {};
